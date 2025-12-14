@@ -21,7 +21,7 @@ function HomeContent() {
       padding: '2rem',
     }}>
       <h1 style={{ fontSize: '2.5rem', fontWeight: 'bold' }}>
-        🍳 HomeChef
+        🍽️ Savorly
       </h1>
       <p style={{ color: 'var(--color-text-secondary)' }}>
         Discover delicious recipes from around the world

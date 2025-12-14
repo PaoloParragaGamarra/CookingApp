@@ -3,7 +3,7 @@
  */
 
 /** App metadata */
-export const APP_NAME = 'HomeChef';
+export const APP_NAME = 'Savorly';
 export const APP_DESCRIPTION = 'Discover delicious recipes from around the world';
 
 /** Default categories to display */
