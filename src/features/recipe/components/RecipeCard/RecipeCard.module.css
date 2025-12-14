@@ -1,0 +1,28 @@
+/* RecipeCard Component Styles */
+
+.card {
+    height: 100%;
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.title {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+    margin: 0;
+    line-height: var(--line-height-tight);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.category {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+}

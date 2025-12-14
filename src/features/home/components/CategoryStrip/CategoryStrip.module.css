@@ -1,0 +1,111 @@
+/* CategoryStrip Component Styles */
+
+.wrapper {
+    position: sticky;
+    top: 70px;
+    z-index: var(--z-sticky);
+    background: color-mix(in srgb, var(--color-background) 90%, transparent);
+    backdrop-filter: blur(12px);
+    padding: var(--spacing-md) 0;
+    margin: 0 calc(-1 * var(--spacing-lg));
+    padding-left: var(--spacing-lg);
+    padding-right: var(--spacing-lg);
+    border-bottom: 1px solid var(--color-border-light);
+}
+
+.strip {
+    display: flex;
+    gap: var(--spacing-sm);
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    padding: var(--spacing-xs) 0;
+}
+
+.strip::-webkit-scrollbar {
+    display: none;
+}
+
+.category {
+    flex-shrink: 0;
+    padding: var(--spacing-sm) var(--spacing-lg);
+    font-family: var(--font-family);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-secondary);
+    background: var(--color-surface);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    white-space: nowrap;
+}
+
+.category:hover:not(:disabled) {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.active {
+    background: var(--color-text);
+    border-color: var(--color-text);
+    color: var(--color-background);
+    transform: scale(1.05);
+    box-shadow: var(--shadow-md);
+}
+
+.loading {
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+/* Scroll Buttons */
+.scrollBtn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    background: var(--color-surface-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    font-size: 1.25rem;
+    color: var(--color-text);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-fast);
+    z-index: 10;
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+}
+
+.wrapper:hover .scrollBtn {
+    opacity: 1;
+}
+
+.scrollBtn:hover {
+    background: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+}
+
+.scrollLeft {
+    left: var(--spacing-xs);
+}
+
+.scrollRight {
+    right: var(--spacing-xs);
+}
+
+@media (max-width: 768px) {
+    .scrollBtn {
+        display: none;
+    }
+
+    .wrapper {
+        top: 60px;
+    }
+}
