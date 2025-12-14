@@ -1,0 +1,72 @@
+/* Skeleton Component Styles */
+
+.skeleton {
+    background: linear-gradient(90deg,
+            var(--color-surface) 25%,
+            var(--color-border-light) 50%,
+            var(--color-surface) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* Radius */
+.sm {
+    border-radius: var(--radius-sm);
+}
+
+.md {
+    border-radius: var(--radius-md);
+}
+
+.lg {
+    border-radius: var(--radius-lg);
+}
+
+.full {
+    border-radius: var(--radius-full);
+}
+
+/* Variants */
+.text {
+    height: 1em;
+    border-radius: var(--radius-sm);
+}
+
+.circular {
+    border-radius: 50%;
+}
+
+.rectangular {
+    width: 100%;
+}
+
+/* Recipe Card Skeleton */
+.cardSkeleton {
+    background: var(--color-surface-elevated);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    border: 1px solid var(--color-border-light);
+}
+
+.cardContent {
+    padding: var(--spacing-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.cardMeta {
+    display: flex;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-sm);
+}
