@@ -1,0 +1,1 @@
+export { useRecipeDetail } from './useRecipeDetail';
