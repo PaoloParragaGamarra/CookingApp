@@ -16,7 +16,7 @@ import {
 } from './features/home';
 import { RecipeDetail, useRecipeDetail } from './features/recipe';
 import { ShoppingDrawer } from './features/shopping';
-import { AuthProvider, useAuth, AuthForm } from './features/auth';
+import { AuthProvider, useAuth, AuthPage } from './features/auth';
 import type { RecipeCardData } from './features/recipe';
 import styles from './App.module.css';
 
@@ -56,16 +56,18 @@ const UserIcon = () => (
   </svg>
 );
 
-function HomePage() {
+type ViewType = 'auth' | 'home' | 'recipe';
+
+function AppContent() {
   const { isDark, toggleTheme } = useThemeContext();
   const { itemCount } = useShoppingContext();
   const { isAuthenticated, user, signOut } = useAuth();
 
+  const [currentView, setCurrentView] = useState<ViewType>('auth');
   const [activeCategory, setActiveCategory] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isAuthOpen, setIsAuthOpen] = useState(false);
 
   // API Hooks
   const { categoryNames, isLoading: categoriesLoading } = useCategories();
@@ -88,18 +90,34 @@ function HomePage() {
 
   const handleRecipeClick = (recipeData: RecipeCardData) => {
     setSelectedRecipeId(recipeData.id);
+    setCurrentView('recipe');
   };
 
   const handleSlideClick = (slide: { id: string }) => {
     setSelectedRecipeId(slide.id);
+    setCurrentView('recipe');
   };
 
   const handleBack = () => {
     setSelectedRecipeId(null);
+    setCurrentView('home');
   };
 
+  const handleAuthSuccess = () => {
+    setCurrentView('home');
+  };
+
+  // Show auth page
+  if (currentView === 'auth' && !isAuthenticated) {
+    return (
+      <AuthPage
+        onSuccess={handleAuthSuccess}
+      />
+    );
+  }
+
   // Show recipe detail view
-  if (selectedRecipeId) {
+  if (currentView === 'recipe' && selectedRecipeId) {
     return (
       <div className={styles.app}>
         <RecipeDetail
@@ -122,12 +140,6 @@ function HomePage() {
             <span className={styles.cartBadge}>{itemCount}</span>
           )}
         </button>
-
-        {/* Auth Modal */}
-        <AuthForm
-          isOpen={isAuthOpen}
-          onClose={() => setIsAuthOpen(false)}
-        />
       </div>
     );
   }
@@ -188,7 +200,7 @@ function HomePage() {
               <Button
                 variant="primary"
                 size="sm"
-                onClick={() => setIsAuthOpen(true)}
+                onClick={() => setCurrentView('auth')}
               >
                 Sign In
               </Button>
@@ -244,12 +256,6 @@ function HomePage() {
 
       {/* Shopping Drawer */}
       <ShoppingDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
-
-      {/* Auth Modal */}
-      <AuthForm
-        isOpen={isAuthOpen}
-        onClose={() => setIsAuthOpen(false)}
-      />
     </div>
   );
 }
@@ -260,7 +266,7 @@ function App() {
       <AuthProvider>
         <ThemeProvider>
           <ShoppingProvider>
-            <HomePage />
+            <AppContent />
           </ShoppingProvider>
         </ThemeProvider>
       </AuthProvider>
