@@ -5,7 +5,7 @@
 
 import { useState } from 'react';
 import { ThemeProvider, ShoppingProvider, useThemeContext, useShoppingContext } from './context';
-import { Navbar, Input, Button, Drawer } from './components';
+import { Navbar, Input, Button } from './components';
 import {
   HeroCarousel,
   CategoryStrip,
@@ -15,6 +15,7 @@ import {
   useFeaturedRecipes,
 } from './features/home';
 import { RecipeDetail, useRecipeDetail } from './features/recipe';
+import { ShoppingDrawer } from './features/shopping';
 import type { RecipeCardData } from './features/recipe';
 import styles from './App.module.css';
 
@@ -46,66 +47,6 @@ const CartIcon = () => (
     <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
   </svg>
 );
-
-const TrashIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <polyline points="3 6 5 6 21 6" />
-    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-  </svg>
-);
-
-function ShoppingDrawerContent() {
-  const { items, removeItem, toggleItem, clearAll, clearChecked, uncheckedCount } = useShoppingContext();
-
-  if (items.length === 0) {
-    return (
-      <div className={styles.emptyCart}>
-        <span className={styles.emptyIcon}>🛒</span>
-        <p>Your shopping list is empty</p>
-        <p className={styles.emptyHint}>Click + on ingredients to add them</p>
-      </div>
-    );
-  }
-
-  return (
-    <div className={styles.cartContent}>
-      <div className={styles.cartItems}>
-        {items.map((item) => (
-          <div
-            key={item.id}
-            className={`${styles.cartItem} ${item.checked ? styles.checked : ''}`}
-            onClick={() => toggleItem(item.id)}
-          >
-            <div className={styles.cartItemCheck}>
-              {item.checked && '✓'}
-            </div>
-            <div className={styles.cartItemInfo}>
-              <span className={styles.cartItemName}>{item.name}</span>
-              {item.measure && (
-                <span className={styles.cartItemMeasure}>{item.measure}</span>
-              )}
-            </div>
-            <button
-              className={styles.cartItemRemove}
-              onClick={(e) => { e.stopPropagation(); removeItem(item.id); }}
-              aria-label="Remove item"
-            >
-              <TrashIcon />
-            </button>
-          </div>
-        ))}
-      </div>
-      <div className={styles.cartActions}>
-        <Button variant="outline" size="sm" onClick={clearChecked} disabled={uncheckedCount === items.length}>
-          Clear Checked
-        </Button>
-        <Button variant="danger" size="sm" onClick={clearAll}>
-          Clear All
-        </Button>
-      </div>
-    </div>
-  );
-}
 
 function HomePage() {
   const { isDark, toggleTheme } = useThemeContext();
@@ -157,14 +98,7 @@ function HomePage() {
         />
 
         {/* Shopping Drawer */}
-        <Drawer
-          isOpen={isCartOpen}
-          onClose={() => setIsCartOpen(false)}
-          title="Shopping List"
-          position="right"
-        >
-          <ShoppingDrawerContent />
-        </Drawer>
+        <ShoppingDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
 
         {/* Floating Cart Button */}
         <button
@@ -272,14 +206,7 @@ function HomePage() {
       </main>
 
       {/* Shopping Drawer */}
-      <Drawer
-        isOpen={isCartOpen}
-        onClose={() => setIsCartOpen(false)}
-        title="Shopping List"
-        position="right"
-      >
-        <ShoppingDrawerContent />
-      </Drawer>
+      <ShoppingDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
     </div>
   );
 }
