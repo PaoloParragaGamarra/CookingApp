@@ -3,9 +3,11 @@
  * Main App component with home page, recipe detail, and auth
  */
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { ThemeProvider, ShoppingProvider, useThemeContext, useShoppingContext } from './context';
-import { Navbar, Input, Button, ErrorBoundary } from './components';
+import { Navbar, Input, Button, ErrorBoundary, OfflineIndicator } from './components';
+import { useKeyboardShortcuts } from './hooks';
+import type { KeyboardShortcut } from './hooks';
 import {
   HeroCarousel,
   CategoryStrip,
@@ -17,6 +19,8 @@ import {
 import { RecipeDetail, useRecipeDetail } from './features/recipe';
 import { ShoppingDrawer } from './features/shopping';
 import { AuthProvider, useAuth, AuthPage } from './features/auth';
+import { Onboarding, isOnboardingComplete } from './features/onboarding';
+import { KeyboardShortcutsModal } from './features/shortcuts';
 import type { RecipeCardData } from './features/recipe';
 import styles from './App.module.css';
 
@@ -56,18 +60,26 @@ const UserIcon = () => (
   </svg>
 );
 
-type ViewType = 'auth' | 'home' | 'recipe';
+type ViewType = 'onboarding' | 'auth' | 'home' | 'recipe';
 
 function AppContent() {
   const { isDark, toggleTheme } = useThemeContext();
   const { itemCount } = useShoppingContext();
   const { isAuthenticated, user, signOut } = useAuth();
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const [currentView, setCurrentView] = useState<ViewType>('auth');
+  // Determine initial view based on onboarding status
+  const getInitialView = (): ViewType => {
+    if (!isOnboardingComplete()) return 'onboarding';
+    return 'auth';
+  };
+
+  const [currentView, setCurrentView] = useState<ViewType>(getInitialView);
   const [activeCategory, setActiveCategory] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
 
   // API Hooks
   const { categoryNames, isLoading: categoriesLoading } = useCategories();
@@ -106,6 +118,61 @@ function AppContent() {
   const handleAuthSuccess = () => {
     setCurrentView('home');
   };
+
+  const handleOnboardingComplete = () => {
+    setCurrentView('auth');
+  };
+
+  // Keyboard shortcuts
+  const shortcuts: KeyboardShortcut[] = [
+    {
+      key: '/',
+      action: () => searchInputRef.current?.focus(),
+      description: 'Focus search',
+    },
+    {
+      key: 'h',
+      action: () => {
+        setSelectedRecipeId(null);
+        setCurrentView('home');
+      },
+      description: 'Go home',
+    },
+    {
+      key: 'c',
+      action: () => setIsCartOpen(true),
+      description: 'Open cart',
+    },
+    {
+      key: 't',
+      action: toggleTheme,
+      description: 'Toggle theme',
+    },
+    {
+      key: 'Escape',
+      action: () => {
+        setIsCartOpen(false);
+        setIsShortcutsOpen(false);
+      },
+      description: 'Close modal',
+    },
+    {
+      key: '?',
+      shift: true,
+      action: () => setIsShortcutsOpen(true),
+      description: 'Show shortcuts',
+    },
+  ];
+
+  useKeyboardShortcuts({
+    shortcuts,
+    enabled: currentView === 'home' || currentView === 'recipe',
+  });
+
+  // Show onboarding for first-time users
+  if (currentView === 'onboarding') {
+    return <Onboarding onComplete={handleOnboardingComplete} />;
+  }
 
   // Show auth page
   if (currentView === 'auth' && !isAuthenticated) {
@@ -256,6 +323,15 @@ function AppContent() {
 
       {/* Shopping Drawer */}
       <ShoppingDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+
+      {/* Keyboard Shortcuts Modal */}
+      <KeyboardShortcutsModal
+        isOpen={isShortcutsOpen}
+        onClose={() => setIsShortcutsOpen(false)}
+      />
+
+      {/* Offline Indicator */}
+      <OfflineIndicator />
     </div>
   );
 }
