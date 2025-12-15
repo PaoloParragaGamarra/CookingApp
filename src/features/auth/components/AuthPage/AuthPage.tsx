@@ -77,6 +77,12 @@ export interface AuthPageProps {
     onSuccess?: () => void;
 }
 
+// Email validation regex
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Rate limiting - minimum time between submissions (ms)
+const SUBMIT_COOLDOWN = 2000;
+
 export function AuthPage({ onSuccess }: AuthPageProps) {
     const { signIn, signUp, resetPassword } = useAuth();
     const [mode, setMode] = useState<'signin' | 'signup' | 'reset'>('signin');
@@ -87,6 +93,7 @@ export function AuthPage({ onSuccess }: AuthPageProps) {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [message, setMessage] = useState<string | null>(null);
+    const [lastSubmitTime, setLastSubmitTime] = useState(0);
 
     const resetForm = () => {
         setName('');
@@ -96,41 +103,83 @@ export function AuthPage({ onSuccess }: AuthPageProps) {
         setMessage(null);
     };
 
+    // Validate email format
+    const validateEmail = (email: string): boolean => {
+        return EMAIL_REGEX.test(email.trim());
+    };
+
+    // Validate password strength
+    const validatePassword = (password: string): string | null => {
+        if (password.length < 6) {
+            return 'Password must be at least 6 characters';
+        }
+        if (password.length > 72) {
+            return 'Password must be less than 72 characters';
+        }
+        return null;
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError(null);
         setMessage(null);
 
-        if (mode !== 'reset' && password.length < 6) {
-            setError('Password must be at least 6 characters');
+        // Rate limiting check
+        const now = Date.now();
+        if (now - lastSubmitTime < SUBMIT_COOLDOWN) {
+            setError('Please wait before trying again');
+            return;
+        }
+
+        // Email validation
+        if (!validateEmail(email)) {
+            setError('Please enter a valid email address');
+            return;
+        }
+
+        // Password validation (not for reset mode)
+        if (mode !== 'reset') {
+            const passwordError = validatePassword(password);
+            if (passwordError) {
+                setError(passwordError);
+                return;
+            }
+        }
+
+        // Name validation for signup
+        if (mode === 'signup' && name.trim().length < 2) {
+            setError('Please enter your full name');
             return;
         }
 
         setIsLoading(true);
+        setLastSubmitTime(now);
 
         try {
             if (mode === 'signin') {
-                const { error } = await signIn(email, password);
+                const { error } = await signIn(email.trim(), password);
                 if (error) {
                     setError(error.message);
                 } else {
                     onSuccess?.();
                 }
             } else if (mode === 'signup') {
-                const { error } = await signUp(email, password);
+                const { error } = await signUp(email.trim(), password);
                 if (error) {
                     setError(error.message);
                 } else {
                     setMessage('Check your email to confirm your account!');
                 }
             } else if (mode === 'reset') {
-                const { error } = await resetPassword(email);
+                const { error } = await resetPassword(email.trim());
                 if (error) {
                     setError(error.message);
                 } else {
                     setMessage('Password reset link sent to your email!');
                 }
             }
+        } catch {
+            setError('An unexpected error occurred. Please try again.');
         } finally {
             setIsLoading(false);
         }
