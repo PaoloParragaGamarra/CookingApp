@@ -1,6 +1,6 @@
 /**
  * Savorly - Recipe Web Application
- * Main App component with home page and recipe detail
+ * Main App component with home page, recipe detail, and auth
  */
 
 import { useState } from 'react';
@@ -16,6 +16,7 @@ import {
 } from './features/home';
 import { RecipeDetail, useRecipeDetail } from './features/recipe';
 import { ShoppingDrawer } from './features/shopping';
+import { AuthProvider, useAuth, AuthForm } from './features/auth';
 import type { RecipeCardData } from './features/recipe';
 import styles from './App.module.css';
 
@@ -48,13 +49,23 @@ const CartIcon = () => (
   </svg>
 );
 
+const UserIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+    <circle cx="12" cy="7" r="4" />
+  </svg>
+);
+
 function HomePage() {
   const { isDark, toggleTheme } = useThemeContext();
   const { itemCount } = useShoppingContext();
+  const { isAuthenticated, user, signOut } = useAuth();
+
   const [activeCategory, setActiveCategory] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
 
   // API Hooks
   const { categoryNames, isLoading: categoriesLoading } = useCategories();
@@ -111,6 +122,12 @@ function HomePage() {
             <span className={styles.cartBadge}>{itemCount}</span>
           )}
         </button>
+
+        {/* Auth Modal */}
+        <AuthForm
+          isOpen={isAuthOpen}
+          onClose={() => setIsAuthOpen(false)}
+        />
       </div>
     );
   }
@@ -156,6 +173,26 @@ function HomePage() {
             >
               {isDark ? <SunIcon /> : <MoonIcon />}
             </Button>
+            {isAuthenticated ? (
+              <div className={styles.userMenu}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={signOut}
+                >
+                  <UserIcon />
+                  <span className={styles.userName}>{user?.email?.split('@')[0]}</span>
+                </Button>
+              </div>
+            ) : (
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => setIsAuthOpen(true)}
+              >
+                Sign In
+              </Button>
+            )}
           </>
         }
       />
@@ -207,17 +244,25 @@ function HomePage() {
 
       {/* Shopping Drawer */}
       <ShoppingDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+
+      {/* Auth Modal */}
+      <AuthForm
+        isOpen={isAuthOpen}
+        onClose={() => setIsAuthOpen(false)}
+      />
     </div>
   );
 }
 
 function App() {
   return (
-    <ThemeProvider>
-      <ShoppingProvider>
-        <HomePage />
-      </ShoppingProvider>
-    </ThemeProvider>
+    <AuthProvider>
+      <ThemeProvider>
+        <ShoppingProvider>
+          <HomePage />
+        </ShoppingProvider>
+      </ThemeProvider>
+    </AuthProvider>
   );
 }
 
