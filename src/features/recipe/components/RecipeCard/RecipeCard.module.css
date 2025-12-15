@@ -2,6 +2,7 @@
 
 .card {
     height: 100%;
+    position: relative;
 }
 
 .content {
@@ -25,4 +26,49 @@
 .category {
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
+}
+
+/* Favorite Button */
+.favoriteButton {
+    position: absolute;
+    top: var(--spacing-sm);
+    right: var(--spacing-sm);
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(8px);
+    border: none;
+    border-radius: 50%;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    opacity: 0;
+    transform: scale(0.8);
+    z-index: 10;
+}
+
+.card:hover .favoriteButton {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.favoriteButton:hover {
+    background: white;
+    color: var(--color-error);
+    transform: scale(1.1);
+}
+
+.favoriteButton.favorited {
+    opacity: 1;
+    transform: scale(1);
+    background: var(--color-error);
+    color: white;
+}
+
+.favoriteButton.favorited:hover {
+    background: #dc2626;
+    transform: scale(1.1);
 }

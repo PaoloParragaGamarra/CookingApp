@@ -11,3 +11,6 @@ export {
     useAddToShoppingList,
 } from './ShoppingContext';
 export type { ShoppingItem } from './ShoppingContext';
+
+export { FavoritesProvider, useFavorites } from './FavoritesContext';
+export type { FavoriteRecipe } from './FavoritesContext';

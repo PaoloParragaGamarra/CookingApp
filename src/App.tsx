@@ -4,7 +4,7 @@
  */
 
 import { useState, useRef } from 'react';
-import { ThemeProvider, ShoppingProvider, useThemeContext, useShoppingContext } from './context';
+import { ThemeProvider, ShoppingProvider, FavoritesProvider, useThemeContext, useShoppingContext } from './context';
 import { Navbar, Input, Button, ErrorBoundary, OfflineIndicator } from './components';
 import { useKeyboardShortcuts } from './hooks';
 import type { KeyboardShortcut } from './hooks';
@@ -21,6 +21,7 @@ import { ShoppingDrawer } from './features/shopping';
 import { AuthProvider, useAuth, AuthPage } from './features/auth';
 import { Onboarding, isOnboardingComplete } from './features/onboarding';
 import { KeyboardShortcutsModal } from './features/shortcuts';
+import { ProfilePage } from './features/profile';
 import type { RecipeCardData } from './features/recipe';
 import styles from './App.module.css';
 
@@ -60,12 +61,12 @@ const UserIcon = () => (
   </svg>
 );
 
-type ViewType = 'onboarding' | 'auth' | 'home' | 'recipe';
+type ViewType = 'onboarding' | 'auth' | 'home' | 'recipe' | 'profile';
 
 function AppContent() {
   const { isDark, toggleTheme } = useThemeContext();
   const { itemCount } = useShoppingContext();
-  const { isAuthenticated, user, signOut } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Determine initial view based on onboarding status
@@ -211,6 +212,19 @@ function AppContent() {
     );
   }
 
+  // Show profile page
+  if (currentView === 'profile') {
+    return (
+      <ProfilePage
+        onBack={handleBack}
+        onRecipeClick={(recipeId) => {
+          setSelectedRecipeId(recipeId);
+          setCurrentView('recipe');
+        }}
+      />
+    );
+  }
+
   // Show home page
   return (
     <div className={styles.app}>
@@ -257,7 +271,7 @@ function AppContent() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={signOut}
+                  onClick={() => setCurrentView('profile')}
                 >
                   <UserIcon />
                   <span className={styles.userName}>{user?.email?.split('@')[0]}</span>
@@ -342,7 +356,9 @@ function App() {
       <AuthProvider>
         <ThemeProvider>
           <ShoppingProvider>
-            <AppContent />
+            <FavoritesProvider>
+              <AppContent />
+            </FavoritesProvider>
           </ShoppingProvider>
         </ThemeProvider>
       </AuthProvider>

@@ -1,11 +1,26 @@
 /**
  * RecipeCard Component
- * Clickable recipe preview card
+ * Clickable recipe preview card with favorite button
  */
 
 import { Card, CardImage, CardContent } from '../../../../components/ui/Card';
 import { Badge } from '../../../../components/ui/Badge';
+import { useFavorites } from '../../../../context';
 import styles from './RecipeCard.module.css';
+
+// Heart Icon
+const HeartIcon = ({ filled }: { filled: boolean }) => (
+    <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill={filled ? "currentColor" : "none"}
+        stroke="currentColor"
+        strokeWidth="2"
+    >
+        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+    </svg>
+);
 
 export interface RecipeCardData {
     id: string;
@@ -21,6 +36,21 @@ export interface RecipeCardProps {
 }
 
 export function RecipeCard({ recipe, onClick }: RecipeCardProps) {
+    const { isFavorite, toggleFavorite } = useFavorites();
+    const isFav = isFavorite(recipe.id);
+
+    const handleFavoriteClick = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        toggleFavorite({
+            id: recipe.id,
+            name: recipe.name,
+            image: recipe.thumbnail,
+            category: recipe.category || '',
+            area: recipe.area || '',
+            savedAt: Date.now(),
+        });
+    };
+
     return (
         <Card
             hoverable
@@ -34,11 +64,20 @@ export function RecipeCard({ recipe, onClick }: RecipeCardProps) {
                 alt={recipe.name}
                 height={200}
                 overlay={
-                    recipe.area && (
-                        <Badge variant="primary" size="sm">
-                            {recipe.area}
-                        </Badge>
-                    )
+                    <>
+                        {recipe.area && (
+                            <Badge variant="primary" size="sm">
+                                {recipe.area}
+                            </Badge>
+                        )}
+                        <button
+                            className={`${styles.favoriteButton} ${isFav ? styles.favorited : ''}`}
+                            onClick={handleFavoriteClick}
+                            aria-label={isFav ? 'Remove from favorites' : 'Add to favorites'}
+                        >
+                            <HeartIcon filled={isFav} />
+                        </button>
+                    </>
                 }
             />
             <CardContent className={styles.content}>
