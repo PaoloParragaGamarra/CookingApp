@@ -5,7 +5,7 @@
 
 import { useState } from 'react';
 import { ThemeProvider, ShoppingProvider, useThemeContext, useShoppingContext } from './context';
-import { Navbar, Input, Button } from './components';
+import { Navbar, Input, Button, ErrorBoundary } from './components';
 import {
   HeroCarousel,
   CategoryStrip,
@@ -256,13 +256,15 @@ function HomePage() {
 
 function App() {
   return (
-    <AuthProvider>
-      <ThemeProvider>
-        <ShoppingProvider>
-          <HomePage />
-        </ShoppingProvider>
-      </ThemeProvider>
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <ThemeProvider>
+          <ShoppingProvider>
+            <HomePage />
+          </ShoppingProvider>
+        </ThemeProvider>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }
 

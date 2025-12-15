@@ -1,0 +1,7 @@
+/**
+ * Common Components Barrel Export
+ */
+
+export { ErrorBoundary } from './ErrorBoundary';
+export { LoadingSpinner } from './LoadingSpinner';
+export type { LoadingSpinnerProps } from './LoadingSpinner';
