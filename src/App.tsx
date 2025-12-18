@@ -3,7 +3,7 @@
  * Main App component with home page, recipe detail, and auth
  */
 
-import { useState, useRef } from 'react';
+import { useState, useRef, lazy, Suspense } from 'react';
 import { ThemeProvider, ShoppingProvider, FavoritesProvider, useThemeContext, useShoppingContext } from './context';
 import { Navbar, Input, Button, ErrorBoundary, OfflineIndicator } from './components';
 import { useKeyboardShortcuts } from './hooks';
@@ -16,14 +16,25 @@ import {
   useRecipesByCategory,
   useFeaturedRecipes,
 } from './features/home';
-import { RecipeDetail, useRecipeDetail } from './features/recipe';
+import { useRecipeDetail } from './features/recipe';
 import { ShoppingDrawer } from './features/shopping';
 import { AuthProvider, useAuth, AuthPage } from './features/auth';
 import { Onboarding, isOnboardingComplete } from './features/onboarding';
 import { KeyboardShortcutsModal } from './features/shortcuts';
-import { ProfilePage } from './features/profile';
 import type { RecipeCardData } from './features/recipe';
 import styles from './App.module.css';
+
+// Lazy loaded components for code splitting
+const ProfilePage = lazy(() => import('./features/profile/components/ProfilePage/ProfilePage'));
+const RecipeDetail = lazy(() => import('./features/recipe/components/RecipeDetail/RecipeDetail'));
+
+// Loading fallback component
+const LoadingFallback = () => (
+  <div className={styles.loadingFallback}>
+    <div className={styles.spinner} />
+    <span>Loading...</span>
+  </div>
+);
 
 // Icons
 const SearchIcon = () => (
@@ -188,11 +199,13 @@ function AppContent() {
   if (currentView === 'recipe' && selectedRecipeId) {
     return (
       <div className={styles.app}>
-        <RecipeDetail
-          recipe={recipe}
-          isLoading={recipeLoading}
-          onBack={handleBack}
-        />
+        <Suspense fallback={<LoadingFallback />}>
+          <RecipeDetail
+            recipe={recipe}
+            isLoading={recipeLoading}
+            onBack={handleBack}
+          />
+        </Suspense>
 
         {/* Shopping Drawer */}
         <ShoppingDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
@@ -215,13 +228,15 @@ function AppContent() {
   // Show profile page
   if (currentView === 'profile') {
     return (
-      <ProfilePage
-        onBack={handleBack}
-        onRecipeClick={(recipeId) => {
-          setSelectedRecipeId(recipeId);
-          setCurrentView('recipe');
-        }}
-      />
+      <Suspense fallback={<LoadingFallback />}>
+        <ProfilePage
+          onBack={handleBack}
+          onRecipeClick={(recipeId) => {
+            setSelectedRecipeId(recipeId);
+            setCurrentView('recipe');
+          }}
+        />
+      </Suspense>
     );
   }
 

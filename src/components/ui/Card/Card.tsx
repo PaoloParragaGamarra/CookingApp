@@ -57,7 +57,7 @@ export const CardImage = forwardRef<HTMLDivElement, CardImageProps>(
                 style={{ height: typeof height === 'number' ? `${height}px` : height, ...style }}
                 {...props}
             >
-                <img src={src} alt={alt} loading="lazy" />
+                <img src={src} alt={alt} loading="lazy" decoding="async" />
                 {overlay && <div className={styles.imageOverlay}>{overlay}</div>}
             </div>
         );

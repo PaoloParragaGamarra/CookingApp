@@ -3,7 +3,7 @@
  * Fetches recipes filtered by category
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { mealDbApi } from '../../../services/api';
 import type { RecipeCardData } from '../../recipe/components/RecipeCard';
 
@@ -48,7 +48,14 @@ export function useRecipesByCategory(category: string): UseRecipesByCategoryResu
         fetchRecipes();
     }, [fetchRecipes]);
 
-    return { recipes, isLoading, error, refetch: fetchRecipes };
+    // Memoize return value to prevent new object on every render
+    return useMemo(() => ({
+        recipes,
+        isLoading,
+        error,
+        refetch: fetchRecipes,
+    }), [recipes, isLoading, error, fetchRecipes]);
 }
 
 export default useRecipesByCategory;
+

@@ -3,7 +3,7 @@
  * Manages user's favorite/saved recipes with localStorage persistence
  */
 
-import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useMemo, type ReactNode } from 'react';
 
 // Types
 export interface FavoriteRecipe {
@@ -102,7 +102,8 @@ export function FavoritesProvider({ children }: FavoritesProviderProps) {
         localStorage.removeItem(FAVORITES_KEY);
     }, []);
 
-    const value: FavoritesContextValue = {
+    // Memoize context value to prevent unnecessary re-renders
+    const value = useMemo<FavoritesContextValue>(() => ({
         favorites,
         favoriteIds,
         addFavorite,
@@ -111,7 +112,7 @@ export function FavoritesProvider({ children }: FavoritesProviderProps) {
         isFavorite,
         clearFavorites,
         favoritesCount: favorites.length,
-    };
+    }), [favorites, favoriteIds, addFavorite, removeFavorite, toggleFavorite, isFavorite, clearFavorites]);
 
     return (
         <FavoritesContext.Provider value={value}>

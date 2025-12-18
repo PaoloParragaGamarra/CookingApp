@@ -1,8 +1,10 @@
 /**
  * RecipeGrid Component
  * Responsive grid of recipe cards with loading skeleton
+ * Memoized to prevent unnecessary re-renders
  */
 
+import { memo, useCallback } from 'react';
 import { RecipeCardSkeleton } from '../../../../components/ui/Skeleton';
 import { RecipeCard, type RecipeCardData } from '../../../recipe/components/RecipeCard';
 import styles from './RecipeGrid.module.css';
@@ -14,12 +16,17 @@ export interface RecipeGridProps {
     emptyMessage?: string;
 }
 
-export function RecipeGrid({
+function RecipeGridComponent({
     recipes,
     isLoading = false,
     onRecipeClick,
     emptyMessage = 'No recipes found',
 }: RecipeGridProps) {
+    // Memoize click handler factory
+    const handleRecipeClick = useCallback((recipe: RecipeCardData) => {
+        onRecipeClick?.(recipe);
+    }, [onRecipeClick]);
+
     if (isLoading) {
         return (
             <div className={styles.grid}>
@@ -49,7 +56,7 @@ export function RecipeGrid({
                 >
                     <RecipeCard
                         recipe={recipe}
-                        onClick={() => onRecipeClick?.(recipe)}
+                        onClick={() => handleRecipeClick(recipe)}
                     />
                 </div>
             ))}
@@ -57,4 +64,8 @@ export function RecipeGrid({
     );
 }
 
+// Memoized export to prevent re-renders when parent updates
+export const RecipeGrid = memo(RecipeGridComponent);
+
 export default RecipeGrid;
+

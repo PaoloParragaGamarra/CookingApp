@@ -1,9 +1,10 @@
 /**
  * HeroCarousel Component
  * Auto-rotating featured recipes carousel
+ * Memoized to prevent unnecessary re-renders
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, memo } from 'react';
 import styles from './HeroCarousel.module.css';
 
 export interface CarouselSlide {
@@ -20,7 +21,7 @@ export interface HeroCarouselProps {
   onSlideClick?: (slide: CarouselSlide) => void;
 }
 
-export function HeroCarousel({
+function HeroCarouselComponent({
   slides,
   autoPlayInterval = 5000,
   onSlideClick,
@@ -35,14 +36,14 @@ export function HeroCarousel({
     setCurrentIndex((prev) => (prev - 1 + slides.length) % slides.length);
   }, [slides.length]);
 
-  const goToSlide = (index: number) => {
+  const goToSlide = useCallback((index: number) => {
     setCurrentIndex(index);
-  };
+  }, []);
 
   // Auto-play
   useEffect(() => {
     if (autoPlayInterval <= 0 || slides.length <= 1) return;
-    
+
     const interval = setInterval(goToNext, autoPlayInterval);
     return () => clearInterval(interval);
   }, [autoPlayInterval, goToNext, slides.length]);
@@ -53,16 +54,18 @@ export function HeroCarousel({
 
   return (
     <div className={styles.carousel}>
-      <div 
+      <div
         className={styles.slide}
         onClick={() => onSlideClick?.(currentSlide)}
         role="button"
         tabIndex={0}
       >
-        <img 
-          src={currentSlide.image} 
+        <img
+          src={currentSlide.image}
           alt={currentSlide.title}
           className={styles.image}
+          loading="eager"
+          decoding="async"
         />
         <div className={styles.overlay}>
           <div className={styles.content}>
@@ -77,14 +80,14 @@ export function HeroCarousel({
       {/* Navigation Arrows */}
       {slides.length > 1 && (
         <>
-          <button 
+          <button
             className={`${styles.arrow} ${styles.prev}`}
             onClick={(e) => { e.stopPropagation(); goToPrev(); }}
             aria-label="Previous slide"
           >
             ‹
           </button>
-          <button 
+          <button
             className={`${styles.arrow} ${styles.next}`}
             onClick={(e) => { e.stopPropagation(); goToNext(); }}
             aria-label="Next slide"
@@ -111,4 +114,8 @@ export function HeroCarousel({
   );
 }
 
+// Memoized export to prevent re-renders when parent updates
+export const HeroCarousel = memo(HeroCarouselComponent);
+
 export default HeroCarousel;
+

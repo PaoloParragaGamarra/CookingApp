@@ -1,8 +1,10 @@
 /**
  * RecipeCard Component
  * Clickable recipe preview card with favorite button
+ * Memoized to prevent unnecessary re-renders
  */
 
+import { memo, useCallback } from 'react';
 import { Card, CardImage, CardContent } from '../../../../components/ui/Card';
 import { Badge } from '../../../../components/ui/Badge';
 import { useFavorites } from '../../../../context';
@@ -35,11 +37,11 @@ export interface RecipeCardProps {
     onClick?: () => void;
 }
 
-export function RecipeCard({ recipe, onClick }: RecipeCardProps) {
+function RecipeCardComponent({ recipe, onClick }: RecipeCardProps) {
     const { isFavorite, toggleFavorite } = useFavorites();
     const isFav = isFavorite(recipe.id);
 
-    const handleFavoriteClick = (e: React.MouseEvent) => {
+    const handleFavoriteClick = useCallback((e: React.MouseEvent) => {
         e.stopPropagation();
         toggleFavorite({
             id: recipe.id,
@@ -49,7 +51,7 @@ export function RecipeCard({ recipe, onClick }: RecipeCardProps) {
             area: recipe.area || '',
             savedAt: Date.now(),
         });
-    };
+    }, [recipe.id, recipe.name, recipe.thumbnail, recipe.category, recipe.area, toggleFavorite]);
 
     return (
         <Card
@@ -90,4 +92,8 @@ export function RecipeCard({ recipe, onClick }: RecipeCardProps) {
     );
 }
 
+// Memoized export to prevent re-renders when parent updates
+export const RecipeCard = memo(RecipeCardComponent);
+
 export default RecipeCard;
+
