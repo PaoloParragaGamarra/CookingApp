@@ -19,12 +19,13 @@ import type {
 /** Rate limiting: track last request time */
 let lastRequestTime = 0;
 const MIN_REQUEST_INTERVAL = 100; // minimum ms between requests
+const REQUEST_TIMEOUT = 10_000; // 10s timeout per request
+const MAX_RETRIES = 2;
 
 /**
- * Fetch wrapper with error handling and rate limiting
+ * Fetch wrapper with error handling, rate limiting, timeout, and retry
  */
-async function fetchWithRateLimit<T>(url: string): Promise<T> {
-    // Simple rate limiting
+async function fetchWithRateLimit<T>(url: string, retries = MAX_RETRIES): Promise<T> {
     const now = Date.now();
     const timeSinceLastRequest = now - lastRequestTime;
 
@@ -34,13 +35,31 @@ async function fetchWithRateLimit<T>(url: string): Promise<T> {
 
     lastRequestTime = Date.now();
 
-    const response = await fetch(url);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
 
-    if (!response.ok) {
-        throw new Error(`API Error: ${response.status} ${response.statusText}`);
+    try {
+        const response = await fetch(url, { signal: controller.signal });
+
+        if (!response.ok) {
+            throw new Error(`API Error: ${response.status} ${response.statusText}`);
+        }
+
+        return response.json();
+    } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') {
+            throw new Error('Request timed out');
+        }
+
+        if (retries > 0) {
+            await new Promise(resolve => setTimeout(resolve, 500));
+            return fetchWithRateLimit<T>(url, retries - 1);
+        }
+
+        throw error;
+    } finally {
+        clearTimeout(timeoutId);
     }
-
-    return response.json();
 }
 
 /**

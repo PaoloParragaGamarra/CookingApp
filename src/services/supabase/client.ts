@@ -5,15 +5,15 @@
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-// Environment variables (with fallbacks for development)
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-// Validate configuration
+// Fail fast: validate required credentials
 if (!supabaseUrl || !supabaseAnonKey) {
-    console.warn(
-        'Supabase credentials not configured. Auth features will not work.\n' +
-        'Please set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your .env file.'
+    throw new Error(
+        'Supabase credentials not configured. ' +
+        'Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your .env file. ' +
+        'See .env.example for reference.'
     );
 }
 

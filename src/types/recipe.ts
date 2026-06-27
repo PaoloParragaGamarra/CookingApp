@@ -3,6 +3,7 @@
  * Transformed/normalized types for use throughout the application
  */
 
+import { stripHtml } from '../utils/sanitize';
 import type { MealDBMeal } from '../services/api/types';
 
 /** Ingredient with measure */
@@ -55,10 +56,10 @@ export function transformMealToRecipe(meal: MealDBMeal): Recipe {
 
     return {
         id: meal.idMeal,
-        name: meal.strMeal,
+        name: stripHtml(meal.strMeal),
         category: meal.strCategory,
         area: meal.strArea,
-        instructions: meal.strInstructions,
+        instructions: stripHtml(meal.strInstructions),
         thumbnail: meal.strMealThumb,
         tags: meal.strTags?.split(',').map(t => t.trim()).filter(Boolean) || [],
         youtubeUrl: meal.strYoutube || null,
