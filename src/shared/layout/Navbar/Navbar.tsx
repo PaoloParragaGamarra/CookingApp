@@ -3,7 +3,7 @@
  * App header with logo, search, and actions
  */
 
-import type { ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 import styles from './Navbar.module.css';
 
 export interface NavbarProps {
@@ -17,7 +17,7 @@ export interface NavbarProps {
     sticky?: boolean;
 }
 
-export function Navbar({
+export const Navbar = memo(function Navbar({
     logo,
     search,
     actions,
@@ -32,6 +32,6 @@ export function Navbar({
             </div>
         </header>
     );
-}
+});
 
 export default Navbar;

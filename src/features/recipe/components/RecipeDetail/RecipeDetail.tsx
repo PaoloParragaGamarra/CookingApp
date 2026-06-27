@@ -93,7 +93,7 @@ export function RecipeDetail({ recipe, isLoading = false, onBack }: RecipeDetail
         <div className={styles.container}>
             {/* Hero Image */}
             <div className={styles.hero}>
-                <img src={recipe.thumbnail} alt={recipe.name} className={styles.heroImage} />
+                <img src={recipe.thumbnail} alt={recipe.name} className={styles.heroImage} width="1200" height="600" loading="lazy" decoding="async" />
                 <div className={styles.heroOverlay}>
                     <Button variant="ghost" onClick={onBack} className={styles.backButton}>
                         <BackIcon />

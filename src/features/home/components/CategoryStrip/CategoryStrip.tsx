@@ -3,7 +3,7 @@
  * Horizontal scrollable category filter
  */
 
-import { useRef } from 'react';
+import { memo, useRef } from 'react';
 import styles from './CategoryStrip.module.css';
 
 export interface CategoryStripProps {
@@ -13,7 +13,7 @@ export interface CategoryStripProps {
     isLoading?: boolean;
 }
 
-export function CategoryStrip({
+export const CategoryStrip = memo(function CategoryStrip({
     categories,
     activeCategory,
     onCategoryChange,
@@ -62,6 +62,6 @@ export function CategoryStrip({
             </button>
         </div>
     );
-}
+});
 
 export default CategoryStrip;

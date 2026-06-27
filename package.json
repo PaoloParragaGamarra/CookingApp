@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "npm run audit && tsc -b && vite build",
+    "analyze": "ANALYZE=true vite build",
     "audit": "npm audit --audit-level=high || echo 'Security audit warnings found'",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -44,6 +45,7 @@
     "jsdom": "^29.1.1",
     "msw": "^2.14.6",
     "prettier": "^3.8.5",
+    "rollup-plugin-visualizer": "^7.0.1",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.46.4",
     "vite": "^7.2.4",

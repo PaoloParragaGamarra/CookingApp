@@ -5,6 +5,7 @@
 
 import { useState, useEffect } from 'react';
 import { Button } from '@/shared/ui/Button';
+
 import styles from './Onboarding.module.css';
 
 // Icons
@@ -70,8 +71,6 @@ const SLIDES: OnboardingSlide[] = [
     },
 ];
 
-const ONBOARDING_KEY = 'savorly_onboarding_complete';
-
 export interface OnboardingProps {
     onComplete: () => void;
 }
@@ -96,7 +95,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
 
     const handleComplete = () => {
         setIsExiting(true);
-        localStorage.setItem(ONBOARDING_KEY, 'true');
+        localStorage.setItem('savorly_onboarding_complete', 'true');
         setTimeout(() => {
             onComplete();
         }, 300);
@@ -177,17 +176,6 @@ export function Onboarding({ onComplete }: OnboardingProps) {
             </div>
         </div>
     );
-}
-
-// Helper to check if onboarding is complete
-export function isOnboardingComplete(): boolean {
-    if (typeof window === 'undefined') return true;
-    return localStorage.getItem(ONBOARDING_KEY) === 'true';
-}
-
-// Helper to reset onboarding (for testing)
-export function resetOnboarding(): void {
-    localStorage.removeItem(ONBOARDING_KEY);
 }
 
 export default Onboarding;

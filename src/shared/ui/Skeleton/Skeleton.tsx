@@ -3,7 +3,7 @@
  * Loading placeholder with shimmer effect
  */
 
-import type { HTMLAttributes } from 'react';
+import { memo, type HTMLAttributes } from 'react';
 import styles from './Skeleton.module.css';
 
 export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
@@ -17,7 +17,7 @@ export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
     variant?: 'text' | 'circular' | 'rectangular';
 }
 
-export function Skeleton({
+export const Skeleton = memo(function Skeleton({
     width,
     height,
     radius = 'md',
@@ -46,10 +46,10 @@ export function Skeleton({
             {...props}
         />
     );
-}
+});
 
 /** Recipe Card Skeleton */
-export function RecipeCardSkeleton() {
+export const RecipeCardSkeleton = memo(function RecipeCardSkeleton() {
     return (
         <div className={styles.cardSkeleton}>
             <Skeleton height={200} radius="lg" />
@@ -63,6 +63,6 @@ export function RecipeCardSkeleton() {
             </div>
         </div>
     );
-}
+});
 
 export default Skeleton;

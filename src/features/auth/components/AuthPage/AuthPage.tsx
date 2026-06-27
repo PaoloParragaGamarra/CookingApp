@@ -198,6 +198,7 @@ export function AuthPage({ onSuccess }: AuthPageProps) {
                     src="https://images.unsplash.com/photo-1495195134817-aeb325a55b65?auto=format&fit=crop&w=2000&q=80"
                     alt=""
                     className={styles.bgImage}
+                    width="2000" height="1333" loading="lazy" decoding="async"
                 />
                 <div className={styles.bgOverlay} />
                 <div className={styles.bgBlob1} />
@@ -211,6 +212,7 @@ export function AuthPage({ onSuccess }: AuthPageProps) {
                         src="https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1000&q=80"
                         alt="Delicious food"
                         className={styles.heroImage}
+                        width="1000" height="1200" loading="eager" decoding="async"
                     />
                     <div className={styles.imageOverlay}>
                         <div className={styles.brandIcon}>

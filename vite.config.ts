@@ -2,6 +2,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { visualizer } from 'rollup-plugin-visualizer'
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url))
 
@@ -19,7 +20,18 @@ const CSP_HEADERS = {
 }
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    ...(process.env.ANALYZE
+      ? [
+          visualizer({
+            emitFile: true,
+            filename: 'stats.html',
+            open: true,
+          }),
+        ]
+      : []),
+  ],
   resolve: {
     alias: {
       '@': resolve(__dirname, 'src'),

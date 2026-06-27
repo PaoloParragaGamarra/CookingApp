@@ -17,16 +17,18 @@ import {
   useFeaturedRecipes,
 } from './features/home';
 import { useRecipeDetail } from './features/recipe';
-import { ShoppingDrawer } from './features/shopping';
-import { AuthProvider, useAuth, AuthPage } from './features/auth';
-import { Onboarding, isOnboardingComplete } from './features/onboarding';
-import { KeyboardShortcutsModal } from './features/shortcuts';
+import { AuthProvider, useAuth } from './features/auth';
+import { isOnboardingComplete } from './features/onboarding/helpers';
 import type { RecipeCardData } from './features/recipe';
 import styles from './App.module.css';
 
 // Lazy loaded components for code splitting
 const ProfilePage = lazy(() => import('./features/profile/components/ProfilePage/ProfilePage'));
 const RecipeDetail = lazy(() => import('./features/recipe/components/RecipeDetail/RecipeDetail'));
+const AuthPage = lazy(() => import('./features/auth/components/AuthPage/AuthPage'));
+const Onboarding = lazy(() => import('./features/onboarding/components/Onboarding/Onboarding'));
+const ShoppingDrawer = lazy(() => import('./features/shopping/components/ShoppingDrawer/ShoppingDrawer'));
+const KeyboardShortcutsModal = lazy(() => import('./features/shortcuts/components/KeyboardShortcutsModal/KeyboardShortcutsModal'));
 
 // Loading fallback component
 const LoadingFallback = () => (
@@ -183,15 +185,21 @@ function AppContent() {
 
   // Show onboarding for first-time users
   if (currentView === 'onboarding') {
-    return <Onboarding onComplete={handleOnboardingComplete} />;
+    return (
+      <Suspense fallback={<LoadingFallback />}>
+        <Onboarding onComplete={handleOnboardingComplete} />
+      </Suspense>
+    );
   }
 
   // Show auth page
   if (currentView === 'auth' && !isAuthenticated) {
     return (
-      <AuthPage
-        onSuccess={handleAuthSuccess}
-      />
+      <Suspense fallback={<LoadingFallback />}>
+        <AuthPage
+          onSuccess={handleAuthSuccess}
+        />
+      </Suspense>
     );
   }
 
@@ -208,7 +216,9 @@ function AppContent() {
         </Suspense>
 
         {/* Shopping Drawer */}
-        <ShoppingDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+        <Suspense fallback={null}>
+          <ShoppingDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+        </Suspense>
 
         {/* Floating Cart Button */}
         <button
@@ -351,13 +361,17 @@ function AppContent() {
       </main>
 
       {/* Shopping Drawer */}
-      <ShoppingDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+      <Suspense fallback={null}>
+        <ShoppingDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+      </Suspense>
 
       {/* Keyboard Shortcuts Modal */}
-      <KeyboardShortcutsModal
-        isOpen={isShortcutsOpen}
-        onClose={() => setIsShortcutsOpen(false)}
-      />
+      <Suspense fallback={null}>
+        <KeyboardShortcutsModal
+          isOpen={isShortcutsOpen}
+          onClose={() => setIsShortcutsOpen(false)}
+        />
+      </Suspense>
 
       {/* Offline Indicator */}
       <OfflineIndicator />

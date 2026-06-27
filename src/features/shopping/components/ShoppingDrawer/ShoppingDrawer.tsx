@@ -3,7 +3,7 @@
  * High-fidelity shopping list with progress tracking, recipe grouping, and premium UI
  */
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, memo } from 'react';
 import { useShoppingContext } from '@/shared/context';
 import styles from './ShoppingDrawer.module.css';
 
@@ -46,7 +46,7 @@ export interface ShoppingDrawerProps {
     onClose: () => void;
 }
 
-export function ShoppingDrawer({ isOpen, onClose }: ShoppingDrawerProps) {
+export const ShoppingDrawer = memo(function ShoppingDrawer({ isOpen, onClose }: ShoppingDrawerProps) {
     const {
         items,
         addItem,
@@ -277,6 +277,6 @@ export function ShoppingDrawer({ isOpen, onClose }: ShoppingDrawerProps) {
             </aside>
         </>
     );
-}
+});
 
 export default ShoppingDrawer;

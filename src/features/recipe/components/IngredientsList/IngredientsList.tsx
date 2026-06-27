@@ -3,6 +3,7 @@
  * Interactive ingredient list with add-to-cart functionality
  */
 
+import { memo } from 'react';
 import { useShoppingContext } from '@/shared/context';
 import { Button } from '@/shared/ui/Button';
 import { Badge } from '@/shared/ui/Badge';
@@ -29,7 +30,7 @@ export interface IngredientsListProps {
     servings?: number;
 }
 
-export function IngredientsList({
+export const IngredientsList = memo(function IngredientsList({
     ingredients,
     recipeId,
     recipeName,
@@ -115,6 +116,6 @@ export function IngredientsList({
             )}
         </div>
     );
-}
+});
 
 export default IngredientsList;

@@ -109,7 +109,7 @@ export function ProfilePage({ onBack, onRecipeClick }: ProfilePageProps) {
         <div className={styles.container}>
             {/* Header with Cover Image */}
             <header className={styles.header}>
-                <img src={userData.cover} alt="" className={styles.coverImage} />
+                <img src={userData.cover} alt="" className={styles.coverImage} width="1600" height="400" loading="eager" decoding="async" />
                 <div className={styles.coverOverlay} />
 
                 {/* Nav */}
@@ -126,7 +126,7 @@ export function ProfilePage({ onBack, onRecipeClick }: ProfilePageProps) {
                 {/* Profile Info */}
                 <div className={styles.profileInfo}>
                     <div className={styles.avatarWrapper}>
-                        <img src={userData.avatar} alt={userData.name} className={styles.avatar} />
+                        <img src={userData.avatar} alt={userData.name} className={styles.avatar} width="120" height="120" loading="eager" decoding="async" />
                         <span className={styles.levelBadge}>LVL 5</span>
                     </div>
 
@@ -224,7 +224,7 @@ export function ProfilePage({ onBack, onRecipeClick }: ProfilePageProps) {
                                         onClick={() => handleRecipeClick(recipe.id)}
                                     >
                                         <div className={styles.recipeImageWrapper}>
-                                            <img src={recipe.image} alt={recipe.name} className={styles.recipeImage} />
+                                            <img src={recipe.image} alt={recipe.name} className={styles.recipeImage} width="400" height="300" loading="lazy" decoding="async" />
                                             <button
                                                 className={styles.removeButton}
                                                 onClick={(e) => {
