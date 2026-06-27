@@ -100,7 +100,7 @@ function AppContent() {
 
   // Set default category once loaded
   if (!activeCategory && categoryNames.length > 0) {
-    setActiveCategory(categoryNames[0]);
+    setActiveCategory(categoryNames[0]!);
   }
 
   const { recipes, isLoading: recipesLoading } = useRecipesByCategory(activeCategory);

@@ -122,7 +122,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [currentSlide, isLastSlide]);
 
-    const slide = SLIDES[currentSlide];
+    const slide = SLIDES[currentSlide]!;
 
     return (
         <div className={`${styles.container} ${isExiting ? styles.exiting : ''}`}>

@@ -50,7 +50,7 @@ function HeroCarouselComponent({
 
   if (slides.length === 0) return null;
 
-  const currentSlide = slides[currentIndex];
+  const currentSlide = slides[currentIndex]!;
 
   return (
     <div className={styles.carousel}>

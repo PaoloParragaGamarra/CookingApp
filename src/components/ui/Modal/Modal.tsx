@@ -67,11 +67,14 @@ export function Modal({
         <div
             className={styles.backdrop}
             onClick={handleBackdropClick}
-            role="dialog"
-            aria-modal="true"
-            aria-label={title}
+            role="presentation"
         >
-            <div className={`${styles.modal} ${styles[size]}`}>
+            <div
+                className={`${styles.modal} ${styles[size]}`}
+                role="dialog"
+                aria-modal="true"
+                aria-label={title}
+            >
                 {children}
             </div>
         </div>

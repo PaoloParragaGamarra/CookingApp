@@ -1,5 +1,9 @@
+import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+
+const __dirname = fileURLToPath(new URL('.', import.meta.url))
 
 const CSP_HEADERS = {
   'Content-Security-Policy': [
@@ -16,6 +20,12 @@ const CSP_HEADERS = {
 
 export default defineConfig({
   plugins: [react()],
+  resolve: {
+    alias: {
+      '@': resolve(__dirname, 'src'),
+      '@features': resolve(__dirname, 'src/features'),
+    },
+  },
   server: {
     headers: CSP_HEADERS,
   },

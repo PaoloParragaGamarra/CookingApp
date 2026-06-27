@@ -61,7 +61,13 @@ export function Drawer({
     const drawer = (
         <>
             {backdrop && (
-                <div className={styles.backdrop} onClick={onClose} />
+                <div
+                    className={styles.backdrop}
+                    onClick={onClose}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onClose() }}
+                    role="presentation"
+                    tabIndex={-1}
+                />
             )}
             <aside
                 className={`${styles.drawer} ${styles[position]}`}
