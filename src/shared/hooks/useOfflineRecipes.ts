@@ -4,7 +4,7 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
-import type { Recipe } from '../types/recipe';
+import type { Recipe } from '../../types/recipe';
 
 const OFFLINE_RECIPES_KEY = 'savorly_offline_recipes';
 const MAX_OFFLINE_RECIPES = 20;

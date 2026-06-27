@@ -3,7 +3,7 @@
  * Transformed/normalized types for use throughout the application
  */
 
-import { stripHtml } from '../utils/sanitize';
+import { stripHtml } from '../shared/utils/sanitize';
 import type { MealDBMeal } from '../services/api/types';
 
 /** Ingredient with measure */

@@ -12,7 +12,7 @@ import {
     type ReactNode,
 } from 'react';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { STORAGE_KEYS } from '../config/constants';
+import { STORAGE_KEYS } from '../../config/constants';
 
 /** Shopping list item */
 export interface ShoppingItem {

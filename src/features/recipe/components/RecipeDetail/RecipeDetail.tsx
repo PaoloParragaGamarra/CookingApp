@@ -3,12 +3,12 @@
  * Full-page recipe view with hero image, ingredients, instructions
  */
 
-import { Badge } from '../../../../components/ui/Badge';
-import { Button } from '../../../../components/ui/Button';
-import { Skeleton } from '../../../../components/ui/Skeleton';
 import { IngredientsList } from '../IngredientsList';
 import { InstructionsSteps } from '../InstructionsSteps';
-import type { Recipe } from '../../../../types/recipe';
+import { Badge } from '@/shared/ui/Badge';
+import { Button } from '@/shared/ui/Button';
+import { Skeleton } from '@/shared/ui/Skeleton';
+import type { Recipe } from '@/types/recipe';
 import styles from './RecipeDetail.module.css';
 
 // Icons

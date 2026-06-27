@@ -4,7 +4,7 @@
  */
 
 import { useState } from 'react';
-import { useFavorites } from '../../../../context';
+import { useFavorites } from '@/shared/context';
 import { useAuth } from '../../../auth';
 import styles from './ProfilePage.module.css';
 

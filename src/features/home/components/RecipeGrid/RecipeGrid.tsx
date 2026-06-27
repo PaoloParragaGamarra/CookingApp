@@ -5,7 +5,7 @@
  */
 
 import { memo, useCallback } from 'react';
-import { RecipeCardSkeleton } from '../../../../components/ui/Skeleton';
+import { RecipeCardSkeleton } from '@/shared/ui/Skeleton';
 import { RecipeCard, type RecipeCardData } from '../../../recipe/components/RecipeCard';
 import styles from './RecipeGrid.module.css';
 

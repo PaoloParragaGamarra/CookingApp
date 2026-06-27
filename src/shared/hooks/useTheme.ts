@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect } from 'react';
 import { useLocalStorage } from './useLocalStorage';
-import { STORAGE_KEYS, THEMES, type Theme } from '../config/constants';
+import { STORAGE_KEYS, THEMES, type Theme } from '../../config/constants';
 
 interface UseThemeResult {
     theme: Theme;

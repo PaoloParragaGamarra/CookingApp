@@ -3,7 +3,7 @@
  * Shows available keyboard shortcuts
  */
 
-import { Modal, ModalHeader, ModalBody } from '../../../../components/ui/Modal';
+import { Modal, ModalHeader, ModalBody } from '@/shared/ui/Modal';
 import styles from './KeyboardShortcutsModal.module.css';
 
 interface Shortcut {

@@ -4,10 +4,10 @@
  */
 
 import { useState, useRef, lazy, Suspense } from 'react';
-import { ThemeProvider, ShoppingProvider, FavoritesProvider, useThemeContext, useShoppingContext } from './context';
+import { ThemeProvider, ShoppingProvider, FavoritesProvider, useThemeContext, useShoppingContext } from './shared/context';
 import { Navbar, Input, Button, ErrorBoundary, OfflineIndicator } from './components';
-import { useKeyboardShortcuts } from './hooks';
-import type { KeyboardShortcut } from './hooks';
+import { useKeyboardShortcuts } from './shared/hooks';
+import type { KeyboardShortcut } from './shared/hooks';
 import {
   HeroCarousel,
   CategoryStrip,

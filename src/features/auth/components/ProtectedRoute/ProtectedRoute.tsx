@@ -5,7 +5,7 @@
 
 import { type ReactNode } from 'react';
 import { useAuth } from '../../context';
-import { Button } from '../../../../components/ui/Button';
+import { Button } from '@/shared/ui/Button';
 import styles from './ProtectedRoute.module.css';
 
 export interface ProtectedRouteProps {

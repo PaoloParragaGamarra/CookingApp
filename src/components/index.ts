@@ -1,7 +1,8 @@
 /**
  * Components Barrel Export
+ * Re-exports from the shared directories
  */
 
-export * from './ui';
-export * from './layout';
-export * from './common';
+export * from '../shared/ui';
+export * from '../shared/layout';
+export * from '../shared/components';

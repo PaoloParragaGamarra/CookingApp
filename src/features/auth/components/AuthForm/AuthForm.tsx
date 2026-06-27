@@ -5,9 +5,9 @@
 
 import { useState } from 'react';
 import { useAuth } from '../../context';
-import { Button } from '../../../../components/ui/Button';
-import { Input } from '../../../../components/ui/Input';
-import { Modal, ModalHeader, ModalBody, ModalFooter } from '../../../../components/ui/Modal';
+import { Button } from '@/shared/ui/Button';
+import { Input } from '@/shared/ui/Input';
+import { Modal, ModalHeader, ModalBody, ModalFooter } from '@/shared/ui/Modal';
 import styles from './AuthForm.module.css';
 
 // Icons

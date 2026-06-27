@@ -5,9 +5,9 @@
  */
 
 import { memo, useCallback } from 'react';
-import { Card, CardImage, CardContent } from '../../../../components/ui/Card';
-import { Badge } from '../../../../components/ui/Badge';
-import { useFavorites } from '../../../../context';
+import { Card, CardImage, CardContent } from '@/shared/ui/Card';
+import { Badge } from '@/shared/ui/Badge';
+import { useFavorites } from '@/shared/context';
 import styles from './RecipeCard.module.css';
 
 // Heart Icon

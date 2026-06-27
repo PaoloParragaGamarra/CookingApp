@@ -3,10 +3,10 @@
  * Interactive ingredient list with add-to-cart functionality
  */
 
-import { useShoppingContext } from '../../../../context';
-import { Button } from '../../../../components/ui/Button';
-import { Badge } from '../../../../components/ui/Badge';
-import type { Ingredient } from '../../../../types/recipe';
+import { useShoppingContext } from '@/shared/context';
+import { Button } from '@/shared/ui/Button';
+import { Badge } from '@/shared/ui/Badge';
+import type { Ingredient } from '@/types/recipe';
 import styles from './IngredientsList.module.css';
 
 // Icons

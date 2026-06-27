@@ -10,7 +10,7 @@ import {
     type ReactNode,
 } from 'react';
 import { useTheme } from '../hooks/useTheme';
-import { THEMES, type Theme } from '../config/constants';
+import { THEMES, type Theme } from '../../config/constants';
 
 interface ThemeContextValue {
     theme: Theme;

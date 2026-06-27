@@ -4,7 +4,7 @@
  */
 
 import { useState, useMemo } from 'react';
-import { useShoppingContext } from '../../../../context';
+import { useShoppingContext } from '@/shared/context';
 import styles from './ShoppingDrawer.module.css';
 
 // Icons
