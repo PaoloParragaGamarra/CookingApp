@@ -325,6 +325,11 @@ function AppContent() {
             />
           )}
 
+          {/* Section Divider */}
+          <div className={styles.divider} aria-hidden="true">
+            <span className={styles.dividerDiamond}>◆</span>
+          </div>
+
           {/* Category Strip */}
           {categoryNames.length > 0 && (
             <CategoryStrip

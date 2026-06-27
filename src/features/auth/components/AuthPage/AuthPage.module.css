@@ -57,7 +57,7 @@
     right: 0;
     width: 500px;
     height: 500px;
-    background: rgba(16, 185, 129, 0.2);
+    background: color-mix(in srgb, var(--color-primary) 15%, transparent);
     border-radius: 50%;
     filter: blur(120px);
     transform: translate(50%, -50%);
@@ -322,7 +322,7 @@
 .input:focus {
     outline: none;
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 20%, transparent);
 }
 
 .eyeButton {
@@ -376,7 +376,7 @@
     font-weight: var(--font-weight-bold);
     cursor: pointer;
     transition: all var(--transition-fast);
-    box-shadow: 0 10px 30px -10px rgba(16, 185, 129, 0.5);
+    box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--color-primary) 50%, transparent);
     margin-top: var(--spacing-sm);
 }
 

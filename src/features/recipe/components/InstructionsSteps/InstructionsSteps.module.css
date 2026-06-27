@@ -118,7 +118,7 @@
 .congrats {
     margin-top: var(--spacing-lg);
     padding: var(--spacing-md);
-    background: rgba(16, 185, 129, 0.1);
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
     border-radius: var(--radius-lg);
     text-align: center;
     font-weight: var(--font-weight-semibold);

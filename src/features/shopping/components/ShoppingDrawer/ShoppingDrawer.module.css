@@ -512,11 +512,11 @@
   font-weight: var(--font-weight-bold);
   cursor: pointer;
   transition: all var(--transition-fast);
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--color-primary) 30%, transparent);
 }
 
 .submitBtn:hover:not(:disabled) {
-  background: #059669;
+  background: var(--color-primary-dark);
 }
 
 .submitBtn:disabled {
@@ -543,7 +543,7 @@
 .addButton:hover {
   border-color: var(--color-primary);
   color: var(--color-text);
-  background: rgba(16, 185, 129, 0.05);
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
 }
 
 .addButton:hover .addButtonIcon {

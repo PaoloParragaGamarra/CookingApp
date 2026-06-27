@@ -80,5 +80,5 @@ export function getPlaceholderColor(url: string): string {
         hash = hash & hash;
     }
 
-    return colors[Math.abs(hash) % colors.length] ?? '#10b981';
+    return colors[Math.abs(hash) % colors.length] ?? '#C8953C';
 }
