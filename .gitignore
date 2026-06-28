@@ -34,6 +34,20 @@ coverage
 *.tsbuildinfo
 
 # Editor directories and files
+.eslintcache
+
+# Playwright
+playwright-report/
+test-results/
+.playwright/
+
+# Bundle analyzer (npm run analyze)
+stats.html
+
+# Vite cache
+.vite/
+
+# Editor directories and files
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
