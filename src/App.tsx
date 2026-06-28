@@ -3,10 +3,11 @@
  * Main App component with home page, recipe detail, and auth
  */
 
-import { useState, useRef, lazy, Suspense } from 'react';
+import { useState, useRef, useMemo, lazy, Suspense } from 'react';
 import { ThemeProvider, ShoppingProvider, FavoritesProvider, useThemeContext, useShoppingContext } from './shared/context';
 import { Navbar, Input, Button, ErrorBoundary, OfflineIndicator } from './components';
 import { useKeyboardShortcuts } from './shared/hooks';
+import { RecipeCardSkeleton } from './shared/ui/Skeleton';
 import type { KeyboardShortcut } from './shared/hooks';
 import {
   HeroCarousel,
@@ -30,11 +31,27 @@ const Onboarding = lazy(() => import('./features/onboarding/components/Onboardin
 const ShoppingDrawer = lazy(() => import('./features/shopping/components/ShoppingDrawer/ShoppingDrawer'));
 const KeyboardShortcutsModal = lazy(() => import('./features/shortcuts/components/KeyboardShortcutsModal/KeyboardShortcutsModal'));
 
-// Loading fallback component
+// Loading fallback component with skeleton cards
 const LoadingFallback = () => (
   <div className={styles.loadingFallback}>
-    <div className={styles.spinner} />
-    <span>Loading...</span>
+    <div className={styles.skeletonGrid}>
+      {Array.from({ length: 6 }, (_, i) => (
+        <RecipeCardSkeleton key={i} />
+      ))}
+    </div>
+  </div>
+);
+
+// Hero section skeleton shown during featured recipes loading
+const HeroSkeleton = () => (
+  <div className={styles.heroSkeleton}>
+    <div className={styles.heroSkeletonImage} />
+    <div className={styles.heroSkeletonContent}>
+      <div className={styles.heroSkeletonLabel} />
+      <div className={styles.heroSkeletonTitle} />
+      <div className={styles.heroSkeletonSubtitle} />
+      <div className={styles.heroSkeletonButton} />
+    </div>
   </div>
 );
 
@@ -89,7 +106,7 @@ function AppContent() {
   };
 
   const [currentView, setCurrentView] = useState<ViewType>(getInitialView);
-  const [activeCategory, setActiveCategory] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -100,19 +117,17 @@ function AppContent() {
   const { slides, isLoading: slidesLoading } = useFeaturedRecipes(5);
   const { recipe, isLoading: recipeLoading } = useRecipeDetail(selectedRecipeId);
 
-  // Set default category once loaded
-  if (!activeCategory && categoryNames.length > 0) {
-    setActiveCategory(categoryNames[0]!);
-  }
+  // Derive the effective category: user selection or first available
+  const activeCategory = selectedCategory || categoryNames[0] || '';
 
   const { recipes, isLoading: recipesLoading } = useRecipesByCategory(activeCategory);
 
-  // Filter recipes by search query
-  const filteredRecipes = searchQuery
-    ? recipes.filter(r =>
-      r.name.toLowerCase().includes(searchQuery.toLowerCase())
-    )
-    : recipes;
+  // Filter recipes by search query (memoized)
+  const filteredRecipes = useMemo(() => {
+    if (!searchQuery) return recipes;
+    const query = searchQuery.toLowerCase();
+    return recipes.filter(r => r.name.toLowerCase().includes(query));
+  }, [recipes, searchQuery]);
 
   const handleRecipeClick = (recipeData: RecipeCardData) => {
     setSelectedRecipeId(recipeData.id);
@@ -137,8 +152,8 @@ function AppContent() {
     setCurrentView('auth');
   };
 
-  // Keyboard shortcuts
-  const shortcuts: KeyboardShortcut[] = [
+  // Keyboard shortcuts (memoized to prevent event listener re-registration)
+  const shortcuts = useMemo<KeyboardShortcut[]>(() => [
     {
       key: '/',
       action: () => searchInputRef.current?.focus(),
@@ -176,7 +191,7 @@ function AppContent() {
       action: () => setIsShortcutsOpen(true),
       description: 'Show shortcuts',
     },
-  ];
+  ], [toggleTheme]);
 
   useKeyboardShortcuts({
     shortcuts,
@@ -317,8 +332,13 @@ function AppContent() {
 
       <main className={styles.main}>
         <div className={styles.container}>
+          {/* Page heading for a11y (visually hidden) */}
+          <h1 className={styles.visuallyHidden}>Savorly — Discover Delicious Recipes</h1>
+
           {/* Hero Carousel */}
-          {!slidesLoading && slides.length > 0 && (
+          {slidesLoading ? (
+            <HeroSkeleton />
+          ) : slides.length > 0 && (
             <HeroCarousel
               slides={slides}
               onSlideClick={handleSlideClick}
@@ -335,7 +355,7 @@ function AppContent() {
             <CategoryStrip
               categories={categoryNames}
               activeCategory={activeCategory}
-              onCategoryChange={setActiveCategory}
+              onCategoryChange={setSelectedCategory}
               isLoading={categoriesLoading || recipesLoading}
             />
           )}
@@ -358,8 +378,8 @@ function AppContent() {
             onRecipeClick={handleRecipeClick}
             emptyMessage={
               searchQuery
-                ? `No recipes found for "${searchQuery}"`
-                : 'No recipes available in this category'
+                ? `No recipes found for "${searchQuery}" — try a different search term`
+                : 'No recipes in this category yet — explore another category or search by ingredient'
             }
           />
         </div>

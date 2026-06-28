@@ -1,11 +1,4 @@
-/**
- * AuthContext
- * Global authentication state management with Supabase
- */
-
 import {
-    createContext,
-    useContext,
     useState,
     useEffect,
     useCallback,
@@ -13,23 +6,14 @@ import {
     type ReactNode,
 } from 'react';
 import { supabase } from '../../../services/supabase';
-import type { User, Session, AuthError } from '@supabase/supabase-js';
+import { AuthContext, type AuthContextValue } from './AuthContextDef';
 
 interface AuthState {
-    user: User | null;
-    session: Session | null;
+    user: import('@supabase/supabase-js').User | null;
+    session: import('@supabase/supabase-js').Session | null;
     isLoading: boolean;
     isAuthenticated: boolean;
 }
-
-interface AuthContextValue extends AuthState {
-    signUp: (email: string, password: string) => Promise<{ error: AuthError | null }>;
-    signIn: (email: string, password: string) => Promise<{ error: AuthError | null }>;
-    signOut: () => Promise<void>;
-    resetPassword: (email: string) => Promise<{ error: AuthError | null }>;
-}
-
-const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 interface AuthProviderProps {
     children: ReactNode;
@@ -43,9 +27,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         isAuthenticated: false,
     });
 
-    // Initialize auth state
     useEffect(() => {
-        // Get initial session
         const initAuth = async () => {
             try {
                 const { data: { session } } = await supabase.auth.getSession();
@@ -63,7 +45,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
         initAuth();
 
-        // Listen for auth changes
         const { data: { subscription } } = supabase.auth.onAuthStateChange(
             (_event, session) => {
                 setState({
@@ -124,18 +105,3 @@ export function AuthProvider({ children }: AuthProviderProps) {
         </AuthContext.Provider>
     );
 }
-
-/**
- * Hook to access auth context
- */
-export function useAuth(): AuthContextValue {
-    const context = useContext(AuthContext);
-
-    if (context === undefined) {
-        throw new Error('useAuth must be used within an AuthProvider');
-    }
-
-    return context;
-}
-
-export default AuthProvider;

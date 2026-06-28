@@ -244,10 +244,11 @@ export function AuthPage({ onSuccess }: AuthPageProps) {
                     <form onSubmit={handleSubmit} className={styles.form}>
                         {mode === 'signup' && (
                             <div className={styles.inputGroup}>
-                                <label className={styles.label}>Full Name</label>
+                                <label htmlFor="auth-name" className={styles.label}>Full Name</label>
                                 <div className={styles.inputWrapper}>
                                     <UserIcon />
                                     <input
+                                        id="auth-name"
                                         type="text"
                                         placeholder="John Doe"
                                         value={name}
@@ -259,10 +260,11 @@ export function AuthPage({ onSuccess }: AuthPageProps) {
                         )}
 
                         <div className={styles.inputGroup}>
-                            <label className={styles.label}>Email Address</label>
+                            <label htmlFor="auth-email" className={styles.label}>Email Address</label>
                             <div className={styles.inputWrapper}>
                                 <MailIcon />
                                 <input
+                                    id="auth-email"
                                     type="email"
                                     placeholder="john@example.com"
                                     value={email}
@@ -275,10 +277,11 @@ export function AuthPage({ onSuccess }: AuthPageProps) {
 
                         {mode !== 'reset' && (
                             <div className={styles.inputGroup}>
-                                <label className={styles.label}>Password</label>
+                                <label htmlFor="auth-password" className={styles.label}>Password</label>
                                 <div className={styles.inputWrapper}>
                                     <LockIcon />
                                     <input
+                                        id="auth-password"
                                         type={showPassword ? 'text' : 'password'}
                                         placeholder="••••••••"
                                         value={password}

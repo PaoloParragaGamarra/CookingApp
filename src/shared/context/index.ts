@@ -1,16 +1,11 @@
-/**
- * Context Barrel Export
- */
+export { ThemeProvider } from './ThemeContext';
+export { useThemeContext } from './useThemeContext';
+export { THEMES, type Theme } from '../../config/constants';
 
-export { ThemeProvider, useThemeContext, THEMES } from './ThemeContext';
-export type { Theme } from './ThemeContext';
+export { ShoppingProvider } from './ShoppingContext';
+export { useShoppingContext, useAddToShoppingList } from './useShoppingContext';
+export type { ShoppingItem } from './ShoppingContextDef';
 
-export {
-    ShoppingProvider,
-    useShoppingContext,
-    useAddToShoppingList,
-} from './ShoppingContext';
-export type { ShoppingItem } from './ShoppingContext';
-
-export { FavoritesProvider, useFavorites } from './FavoritesContext';
-export type { FavoriteRecipe } from './FavoritesContext';
+export { FavoritesProvider } from './FavoritesContext';
+export { useFavorites } from './useFavoritesContext';
+export type { FavoriteRecipe } from './FavoritesContextDef';

@@ -1,73 +1,69 @@
-# React + TypeScript + Vite
+# Savorly — Recipe Discovery SPA
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Discover, save, and cook recipes from around the world. Browse thousands of meals from TheMealDB, search by category/ingredient/area, bookmark favorites, build a shopping list, and explore every step — all with a dark-mode-friendly, keyboard-navigable interface.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Search & filter meals by category, ingredient, or area of origin
+- Recipe detail view with ingredients, measures, instructions, and embedded YouTube tutorial
+- Persistent favorites sync with Supabase (authenticated) or localStorage (guest)
+- Shopping list drawer with per-item check-off
+- Interactive onboarding flow for first-time visitors
+- Keyboard shortcuts (`?` to open modal)
+- Dark mode with system-preference detection
+- Responsive design (mobile-first)
 
-## React Compiler
+## Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **React 19** + **Vite 7** (build, HMR, code-splitting)
+- **TypeScript** strict mode (`strict: true`, `noUncheckedIndexedAccess`)
+- **Supabase** (authentication only)
+- **TheMealDB API** (recipe data)
+- **CSS Modules** + custom properties for theming
+- **Vitest** + **Testing Library** (unit/integration)
+- **Playwright** (e2e)
 
-## Expanding the ESLint configuration
+## Commands
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start Vite dev server |
+| `npm run build` | Type-check + production bundle |
+| `npm run test` | Run unit/integration tests (Vitest) |
+| `npm run test:e2e` | Run end-to-end tests (Playwright) |
+| `npm run lint` | Lint all source files (ESLint) |
+| `npm run format` | Check formatting (Prettier) |
+| `npm run preview` | Preview production build locally |
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Project structure
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```
+src/
+├── config/           # App constants and configuration
+├── features/         # Feature modules (auth, home, recipe, shopping, …)
+├── services/         # External API integrations (TheMealDB, Supabase)
+├── shared/
+│   ├── components/   # Shared components
+│   ├── context/      # React context providers
+│   ├── hooks/        # Shared hooks (useApi, useTheme, useLocalStorage)
+│   ├── styles/       # CSS custom properties and theming
+│   ├── ui/           # UI primitives (Button, Input, Skeleton, …)
+│   └── utils/        # Utility functions
+├── test/             # Test setup and helpers
+└── types/            # Shared TypeScript type definitions
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Environment variables
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Copy `.env.example` to `.env` and fill in:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `VITE_MEALDB_API_KEY` | No (defaults to `"1"`) | TheMealDB API key |
+| `VITE_SUPABASE_URL` | Yes | Supabase project URL |
+| `VITE_SUPABASE_ANON_KEY` | Yes | Supabase anonymous key |
+
+## APIs
+
+- **[TheMealDB](https://www.themealdb.com/api.php)** — meal/recipe data (free tier with test key `"1"`)
+- **[Supabase](https://supabase.com)** — authentication only (sign-up, sign-in, session management)

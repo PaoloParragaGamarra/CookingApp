@@ -1,9 +1,11 @@
 /**
  * useFeaturedRecipes Hook
- * Fetches random featured recipes for carousel
+ * Fetches featured recipes for carousel using a single search-by-letter request
+ * instead of multiple sequential random-meal calls (avoids rate-limiter serialization)
  */
 
-import { useState, useEffect } from 'react';
+import { useMemo } from 'react';
+import { useApi } from '../../../shared/hooks';
 import { mealDbApi } from '../../../services/api';
 import type { CarouselSlide } from '../components/HeroCarousel';
 
@@ -13,39 +15,35 @@ interface UseFeaturedRecipesResult {
     error: Error | null;
 }
 
+const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
+
+function shuffleAndPick<T>(items: T[], count: number): T[] {
+    const shuffled = [...items].sort(() => Math.random() - 0.5);
+    return shuffled.slice(0, count);
+}
+
 export function useFeaturedRecipes(count: number = 5): UseFeaturedRecipesResult {
-    const [slides, setSlides] = useState<CarouselSlide[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<Error | null>(null);
+    const { data: meals, isLoading, error } = useApi(
+        async () => {
+            const letter = LETTERS[Math.floor(Math.random() * 26)]!;
+            const allMeals = await mealDbApi.searchByFirstLetter(letter);
+            return shuffleAndPick(allMeals, count);
+        },
+        [count],
+        { cacheKey: 'featured' }
+    );
 
-    useEffect(() => {
-        const fetchFeatured = async () => {
-            try {
-                setIsLoading(true);
-
-                // Fetch multiple random meals
-                const promises = Array.from({ length: count }, () => mealDbApi.getRandomMeal());
-                const results = await Promise.all(promises);
-
-                const featuredSlides: CarouselSlide[] = results
-                    .filter((meal): meal is NonNullable<typeof meal> => meal !== null)
-                    .map((meal) => ({
-                        id: meal.idMeal,
-                        title: meal.strMeal,
-                        subtitle: meal.strCategory,
-                        image: meal.strMealThumb,
-                    }));
-
-                setSlides(featuredSlides);
-            } catch (err) {
-                setError(err instanceof Error ? err : new Error('Failed to fetch featured recipes'));
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
-        fetchFeatured();
-    }, [count]);
+    const slides = useMemo<CarouselSlide[]>(
+        () => (meals ?? [])
+            .filter((meal): meal is NonNullable<typeof meal> => meal !== null)
+            .map((meal) => ({
+                id: meal.idMeal,
+                title: meal.strMeal,
+                subtitle: meal.strCategory,
+                image: meal.strMealThumb,
+            })),
+        [meals]
+    );
 
     return { slides, isLoading, error };
 }

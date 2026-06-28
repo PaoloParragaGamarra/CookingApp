@@ -1,1 +1,2 @@
-export { AuthProvider, useAuth, default } from './AuthContext';
+export { AuthProvider } from './AuthContext';
+export { useAuth } from './useAuth';

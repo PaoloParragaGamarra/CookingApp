@@ -22,27 +22,23 @@ interface UseOfflineRecipesReturn extends OfflineRecipesState {
 }
 
 export function useOfflineRecipes(): UseOfflineRecipesReturn {
-    const [recipes, setRecipes] = useState<Recipe[]>([]);
-    const [isOnline, setIsOnline] = useState(true);
-
-    // Load saved recipes on mount
-    useEffect(() => {
+    // Lazy initialization from localStorage (avoids setState-in-effect)
+    const [recipes, setRecipes] = useState<Recipe[]>(() => {
         try {
             const saved = localStorage.getItem(OFFLINE_RECIPES_KEY);
-            if (saved) {
-                setRecipes(JSON.parse(saved));
-            }
-        } catch (error) {
-            console.error('Error loading offline recipes:', error);
+            return saved ? (JSON.parse(saved) as Recipe[]) : [];
+        } catch {
+            return [];
         }
-    }, []);
+    });
+
+    // Lazy initialization from navigator (avoids setState-in-effect)
+    const [isOnline, setIsOnline] = useState(() => navigator.onLine);
 
     // Monitor online/offline status
     useEffect(() => {
         const handleOnline = () => setIsOnline(true);
         const handleOffline = () => setIsOnline(false);
-
-        setIsOnline(navigator.onLine);
 
         window.addEventListener('online', handleOnline);
         window.addEventListener('offline', handleOffline);

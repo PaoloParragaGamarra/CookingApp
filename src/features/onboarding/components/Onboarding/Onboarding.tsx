@@ -3,7 +3,7 @@
  * First-time user tutorial with animated slides
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/shared/ui/Button';
 
 import styles from './Onboarding.module.css';
@@ -81,25 +81,25 @@ export function Onboarding({ onComplete }: OnboardingProps) {
 
     const isLastSlide = currentSlide === SLIDES.length - 1;
 
-    const handleNext = () => {
-        if (isLastSlide) {
-            handleComplete();
-        } else {
-            setCurrentSlide(prev => prev + 1);
-        }
-    };
-
-    const handleSkip = () => {
-        handleComplete();
-    };
-
-    const handleComplete = () => {
+    const handleComplete = useCallback(() => {
         setIsExiting(true);
         localStorage.setItem('savorly_onboarding_complete', 'true');
         setTimeout(() => {
             onComplete();
         }, 300);
-    };
+    }, [onComplete]);
+
+    const handleNext = useCallback(() => {
+        if (isLastSlide) {
+            handleComplete();
+        } else {
+            setCurrentSlide(prev => prev + 1);
+        }
+    }, [isLastSlide, handleComplete]);
+
+    const handleSkip = useCallback(() => {
+        handleComplete();
+    }, [handleComplete]);
 
     const handleDotClick = (index: number) => {
         setCurrentSlide(index);
@@ -119,7 +119,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [currentSlide, isLastSlide]);
+    }, [currentSlide, isLastSlide, handleNext, handleSkip]);
 
     const slide = SLIDES[currentSlide]!;
 

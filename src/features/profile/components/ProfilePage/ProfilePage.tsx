@@ -222,6 +222,14 @@ export function ProfilePage({ onBack, onRecipeClick }: ProfilePageProps) {
                                         key={recipe.id}
                                         className={styles.recipeCard}
                                         onClick={() => handleRecipeClick(recipe.id)}
+                                        role="button"
+                                        tabIndex={0}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' || e.key === ' ') {
+                                                e.preventDefault();
+                                                handleRecipeClick(recipe.id);
+                                            }
+                                        }}
                                     >
                                         <div className={styles.recipeImageWrapper}>
                                             <img src={recipe.image} alt={recipe.name} className={styles.recipeImage} width="400" height="300" loading="lazy" decoding="async" />

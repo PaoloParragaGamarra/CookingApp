@@ -1,7 +1,7 @@
 /**
  * useApi Hook
- * Generic data fetching hook with loading, error, and refetch capabilities
- * Following DRY and Single Responsibility Principle
+ * Generic data fetching hook with loading, error, caching, and cancellation
+ * Uses AbortController for proper request cleanup (not isMountedRef anti-pattern)
  */
 
 import { useState, useEffect, useCallback, useRef } from 'react';
@@ -41,20 +41,33 @@ export function useApi<T>(
 ): UseApiResult<T> {
     const { immediate = true, cacheKey } = options;
 
-    const [state, setState] = useState<UseApiState<T>>({
-        data: null,
-        isLoading: immediate,
-        error: null,
+    const [state, setState] = useState<UseApiState<T>>(() => {
+        // Check cache on initial render for instant data
+        if (cacheKey) {
+            const cached = cache.get(cacheKey);
+            if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
+                return {
+                    data: cached.data as T,
+                    isLoading: false,
+                    error: null,
+                };
+            }
+        }
+        return {
+            data: null,
+            isLoading: immediate,
+            error: null,
+        };
     });
 
-    // Track if component is mounted to prevent state updates after unmount
-    const isMountedRef = useRef(true);
+    // Keep fetcher ref up to date without triggering re-fetches
     const fetcherRef = useRef(fetcher);
-
-    // Update fetcher ref when it changes
     useEffect(() => {
         fetcherRef.current = fetcher;
     }, [fetcher]);
+
+    // Track latest AbortController for manual refetch cancellation
+    const abortControllerRef = useRef<AbortController | null>(null);
 
     const fetchData = useCallback(async () => {
         // Check cache first
@@ -70,35 +83,36 @@ export function useApi<T>(
             }
         }
 
+        // Cancel any in-flight request from a previous refetch
+        abortControllerRef.current?.abort();
+        const controller = new AbortController();
+        abortControllerRef.current = controller;
+
         setState(prev => ({ ...prev, isLoading: true, error: null }));
 
         try {
             const data = await fetcherRef.current();
 
-            if (!isMountedRef.current) return;
-
-            // Update cache
-            if (cacheKey) {
-                cache.set(cacheKey, { data, timestamp: Date.now() });
+            // Only update state if this request wasn't aborted
+            if (!controller.signal.aborted) {
+                if (cacheKey) {
+                    cache.set(cacheKey, { data, timestamp: Date.now() });
+                }
+                setState({ data, isLoading: false, error: null });
             }
-
-            setState({
-                data,
-                isLoading: false,
-                error: null,
-            });
         } catch (err) {
-            if (!isMountedRef.current) return;
-
-            setState({
-                data: null,
-                isLoading: false,
-                error: err instanceof Error ? err : new Error(String(err)),
-            });
+            if (!controller.signal.aborted) {
+                setState({
+                    data: null,
+                    isLoading: false,
+                    error: err instanceof Error ? err : new Error(String(err)),
+                });
+            }
         }
     }, [cacheKey]);
 
     const reset = useCallback(() => {
+        abortControllerRef.current?.abort();
         setState({
             data: null,
             isLoading: false,
@@ -110,18 +124,58 @@ export function useApi<T>(
     }, [cacheKey]);
 
     // Fetch on mount and when dependencies change
+    // AbortController handles cleanup instead of isMountedRef
     useEffect(() => {
-        isMountedRef.current = true;
+        if (!immediate) return;
 
-        if (immediate) {
-            fetchData();
-        }
+        const controller = new AbortController();
+        abortControllerRef.current = controller;
+
+        const doFetch = async () => {
+            // Check cache first
+            if (cacheKey) {
+                const cached = cache.get(cacheKey);
+                if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
+                    if (!controller.signal.aborted) {
+                        setState({
+                            data: cached.data as T,
+                            isLoading: false,
+                            error: null,
+                        });
+                    }
+                    return;
+                }
+            }
+
+            setState(prev => ({ ...prev, isLoading: true, error: null }));
+
+            try {
+                const data = await fetcherRef.current();
+
+                if (!controller.signal.aborted) {
+                    if (cacheKey) {
+                        cache.set(cacheKey, { data, timestamp: Date.now() });
+                    }
+                    setState({ data, isLoading: false, error: null });
+                }
+            } catch (err) {
+                if (!controller.signal.aborted) {
+                    setState({
+                        data: null,
+                        isLoading: false,
+                        error: err instanceof Error ? err : new Error(String(err)),
+                    });
+                }
+            }
+        };
+
+        doFetch();
 
         return () => {
-            isMountedRef.current = false;
+            controller.abort();
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [...dependencies, immediate]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- dependencies are user-provided external deps
+    }, [...dependencies, cacheKey, immediate]);
 
     return {
         ...state,

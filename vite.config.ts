@@ -6,22 +6,37 @@ import { visualizer } from 'rollup-plugin-visualizer'
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url))
 
-const CSP_HEADERS = {
-  'Content-Security-Policy': [
-    "default-src 'self'",
-    "script-src 'self' 'unsafe-inline'",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "img-src 'self' data: https://www.themealdb.com https://images.unsplash.com",
-    "connect-src 'self' https://www.themealdb.com https://*.supabase.co",
-    "font-src 'self' https://fonts.gstatic.com",
-    "frame-src 'self' https://www.youtube.com",
-    "manifest-src 'self'",
-  ].join('; '),
-}
+const CSP_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "img-src 'self' data: https://www.themealdb.com https://images.unsplash.com",
+  "connect-src 'self' https://www.themealdb.com https://*.supabase.co",
+  "font-src 'self' https://fonts.gstatic.com",
+  "frame-src 'self' https://www.youtube.com",
+  "manifest-src 'self'",
+].join('; ')
 
 export default defineConfig({
   plugins: [
     react(),
+    {
+      name: 'csp-html',
+      transformIndexHtml: {
+        order: 'post' as const,
+        handler() {
+          return [
+            {
+              tag: 'meta',
+              attrs: {
+                'http-equiv': 'Content-Security-Policy',
+                content: CSP_POLICY,
+              },
+            },
+          ]
+        },
+      },
+    },
     ...(process.env.ANALYZE
       ? [
           visualizer({
@@ -39,7 +54,9 @@ export default defineConfig({
     },
   },
   server: {
-    headers: CSP_HEADERS,
+    headers: {
+      'Content-Security-Policy': CSP_POLICY,
+    },
   },
   build: {
     cssCodeSplit: true,

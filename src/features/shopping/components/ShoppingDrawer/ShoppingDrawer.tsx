@@ -101,6 +101,7 @@ export const ShoppingDrawer = memo(function ShoppingDrawer({ isOpen, onClose }: 
             <div
                 className={`${styles.backdrop} ${isOpen ? styles.backdropVisible : ''}`}
                 onClick={onClose}
+                aria-hidden="true"
             />
 
             {/* Drawer */}
@@ -200,6 +201,14 @@ export const ShoppingDrawer = memo(function ShoppingDrawer({ isOpen, onClose }: 
                                                     <div
                                                         className={styles.itemContent}
                                                         onClick={() => toggleItem(item.id)}
+                                                        role="button"
+                                                        tabIndex={0}
+                                                        onKeyDown={(e) => {
+                                                            if (e.key === 'Enter' || e.key === ' ') {
+                                                                e.preventDefault();
+                                                                toggleItem(item.id);
+                                                            }
+                                                        }}
                                                     >
                                                         <span className={styles.itemName}>{item.name}</span>
                                                         {item.measure && (
@@ -234,7 +243,6 @@ export const ShoppingDrawer = memo(function ShoppingDrawer({ isOpen, onClose }: 
                                         value={newItemName}
                                         onChange={(e) => setNewItemName(e.target.value)}
                                         className={styles.addInput}
-                                        autoFocus
                                     />
                                     <input
                                         type="text"

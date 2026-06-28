@@ -32,7 +32,7 @@ export interface OfflineIndicatorProps {
 }
 
 export function OfflineIndicator({ savedRecipesCount = 0 }: OfflineIndicatorProps) {
-    const [isOnline, setIsOnline] = useState(true);
+    const [isOnline, setIsOnline] = useState(() => navigator.onLine);
     const [showReconnected, setShowReconnected] = useState(false);
 
     useEffect(() => {
@@ -42,8 +42,6 @@ export function OfflineIndicator({ savedRecipesCount = 0 }: OfflineIndicatorProp
             setTimeout(() => setShowReconnected(false), 3000);
         };
         const handleOffline = () => setIsOnline(false);
-
-        setIsOnline(navigator.onLine);
 
         window.addEventListener('online', handleOnline);
         window.addEventListener('offline', handleOffline);

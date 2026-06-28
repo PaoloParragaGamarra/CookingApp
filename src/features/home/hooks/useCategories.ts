@@ -1,9 +1,10 @@
 /**
  * useCategories Hook
- * Fetches categories from TheMealDB API
+ * Fetches categories from TheMealDB API via shared useApi hook
  */
 
-import { useState, useEffect } from 'react';
+import { useMemo } from 'react';
+import { useApi } from '../../../shared/hooks';
 import { mealDbApi } from '../../../services/api';
 import type { MealDBCategory } from '../../../services/api';
 
@@ -15,29 +16,15 @@ interface UseCategoriesResult {
 }
 
 export function useCategories(): UseCategoriesResult {
-    const [categories, setCategories] = useState<MealDBCategory[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<Error | null>(null);
+    const { data, isLoading, error } = useApi<MealDBCategory[]>(
+        () => mealDbApi.getCategories(),
+        [],
+        { cacheKey: 'categories' }
+    );
 
-    useEffect(() => {
-        const fetchCategories = async () => {
-            try {
-                setIsLoading(true);
-                const data = await mealDbApi.getCategories();
-                setCategories(data);
-            } catch (err) {
-                setError(err instanceof Error ? err : new Error('Failed to fetch categories'));
-            } finally {
-                setIsLoading(false);
-            }
-        };
+    const categoryNames = useMemo(() => (data ?? []).map(c => c.strCategory), [data]);
 
-        fetchCategories();
-    }, []);
-
-    const categoryNames = categories.map(c => c.strCategory);
-
-    return { categories, categoryNames, isLoading, error };
+    return { categories: data ?? [], categoryNames, isLoading, error };
 }
 
 export default useCategories;

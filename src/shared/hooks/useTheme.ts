@@ -18,10 +18,10 @@ interface UseThemeResult {
  * Hook for managing application theme
  * Syncs with localStorage and respects system preference
  */
-export function useTheme(): UseThemeResult {
+export function useTheme(defaultTheme?: Theme): UseThemeResult {
     const [theme, setThemeValue] = useLocalStorage<Theme>(
         STORAGE_KEYS.THEME,
-        getSystemTheme()
+        defaultTheme ?? getSystemTheme()
     );
 
     const isDark = theme === THEMES.DARK;

@@ -1,10 +1,12 @@
 /**
  * useRecipeDetail Hook
- * Fetches full recipe details by ID
+ * Fetches full recipe details by ID via shared useApi hook
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
+import { useApi } from '../../../shared/hooks';
 import { mealDbApi } from '../../../services/api';
+import type { MealDBMeal } from '../../../services/api';
 import { transformMealToRecipe, type Recipe } from '../../../types/recipe';
 
 interface UseRecipeDetailResult {
@@ -15,40 +17,25 @@ interface UseRecipeDetailResult {
 }
 
 export function useRecipeDetail(recipeId: string | null): UseRecipeDetailResult {
-    const [recipe, setRecipe] = useState<Recipe | null>(null);
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState<Error | null>(null);
+    const fetcher = useCallback(
+        () => mealDbApi.getMealById(recipeId!),
+        [recipeId]
+    );
 
-    const fetchRecipe = useCallback(async () => {
-        if (!recipeId) {
-            setRecipe(null);
-            return;
-        }
+    const { data: meal, isLoading, error, refetch } = useApi<MealDBMeal | null>(
+        fetcher,
+        [recipeId],
+        { cacheKey: recipeId ? `recipe-${recipeId}` : undefined, immediate: !!recipeId }
+    );
 
-        try {
-            setIsLoading(true);
-            setError(null);
-            const meal = await mealDbApi.getMealById(recipeId);
+    const recipe = useMemo(() => (meal ? transformMealToRecipe(meal) : null), [meal]);
 
-            if (meal) {
-                setRecipe(transformMealToRecipe(meal));
-            } else {
-                setRecipe(null);
-                setError(new Error('Recipe not found'));
-            }
-        } catch (err) {
-            setError(err instanceof Error ? err : new Error('Failed to fetch recipe'));
-            setRecipe(null);
-        } finally {
-            setIsLoading(false);
-        }
-    }, [recipeId]);
-
-    useEffect(() => {
-        fetchRecipe();
-    }, [fetchRecipe]);
-
-    return { recipe, isLoading, error, refetch: fetchRecipe };
+    return useMemo(() => ({
+        recipe,
+        isLoading,
+        error,
+        refetch,
+    }), [recipe, isLoading, error, refetch]);
 }
 
 export default useRecipeDetail;

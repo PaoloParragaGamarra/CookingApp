@@ -3,6 +3,7 @@
  * Step-by-step cooking instructions
  */
 
+/* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex */
 import { useState } from 'react';
 import styles from './InstructionsSteps.module.css';
 
@@ -88,6 +89,13 @@ export function InstructionsSteps({ instructions, youtubeUrl }: InstructionsStep
                             key={index}
                             className={`${styles.step} ${isCompleted ? styles.completed : ''}`}
                             onClick={() => toggleStep(index)}
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    toggleStep(index);
+                                }
+                            }}
                         >
                             <div className={`${styles.stepNumber} ${isCompleted ? styles.stepCompleted : ''}`}>
                                 {isCompleted ? <CheckIcon /> : index + 1}

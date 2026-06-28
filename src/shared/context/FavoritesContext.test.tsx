@@ -1,7 +1,8 @@
 import { describe, expect, it, beforeEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
-import { useFavorites, FavoritesProvider } from './FavoritesContext'
-import type { FavoriteRecipe } from './FavoritesContext'
+import { useFavorites } from './useFavoritesContext'
+import { FavoritesProvider } from './FavoritesContext'
+import type { FavoriteRecipe } from './FavoritesContextDef'
 
 const mockRecipe: FavoriteRecipe = {
   id: '1',

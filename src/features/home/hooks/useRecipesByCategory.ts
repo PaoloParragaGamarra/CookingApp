@@ -1,10 +1,12 @@
 /**
  * useRecipesByCategory Hook
- * Fetches recipes filtered by category
+ * Fetches recipes filtered by category via shared useApi hook
  */
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
+import { useApi } from '../../../shared/hooks';
 import { mealDbApi } from '../../../services/api';
+import type { MealDBMealSimple } from '../../../services/api';
 import type { RecipeCardData } from '../../recipe/components/RecipeCard';
 
 interface UseRecipesByCategoryResult {
@@ -14,47 +16,38 @@ interface UseRecipesByCategoryResult {
     refetch: () => void;
 }
 
+function transformRecipes(data: MealDBMealSimple[] | null, category: string): RecipeCardData[] {
+    return (data ?? []).map(meal => ({
+        id: meal.idMeal,
+        name: meal.strMeal,
+        thumbnail: meal.strMealThumb,
+        category,
+    }));
+}
+
 export function useRecipesByCategory(category: string): UseRecipesByCategoryResult {
-    const [recipes, setRecipes] = useState<RecipeCardData[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<Error | null>(null);
+    const fetcher = useCallback(
+        () => mealDbApi.filterByCategory(category),
+        [category]
+    );
 
-    const fetchRecipes = useCallback(async () => {
-        if (!category) return;
+    const { data, isLoading, error, refetch } = useApi<MealDBMealSimple[]>(
+        fetcher,
+        [category],
+        { cacheKey: `category-${category}`, immediate: !!category }
+    );
 
-        try {
-            setIsLoading(true);
-            setError(null);
-            const data = await mealDbApi.filterByCategory(category);
+    const recipes = useMemo(
+        () => transformRecipes(data, category),
+        [data, category]
+    );
 
-            // Transform API response to RecipeCardData
-            const transformedRecipes: RecipeCardData[] = data.map(meal => ({
-                id: meal.idMeal,
-                name: meal.strMeal,
-                thumbnail: meal.strMealThumb,
-                category: category,
-            }));
-
-            setRecipes(transformedRecipes);
-        } catch (err) {
-            setError(err instanceof Error ? err : new Error('Failed to fetch recipes'));
-            setRecipes([]);
-        } finally {
-            setIsLoading(false);
-        }
-    }, [category]);
-
-    useEffect(() => {
-        fetchRecipes();
-    }, [fetchRecipes]);
-
-    // Memoize return value to prevent new object on every render
     return useMemo(() => ({
         recipes,
         isLoading,
         error,
-        refetch: fetchRecipes,
-    }), [recipes, isLoading, error, fetchRecipes]);
+        refetch,
+    }), [recipes, isLoading, error, refetch]);
 }
 
 export default useRecipesByCategory;

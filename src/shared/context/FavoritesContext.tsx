@@ -1,32 +1,9 @@
-/**
- * FavoritesContext
- * Manages user's favorite/saved recipes with localStorage persistence
- */
-
-import { createContext, useContext, useState, useEffect, useCallback, useMemo, type ReactNode } from 'react';
-
-// Types
-export interface FavoriteRecipe {
-    id: string;
-    name: string;
-    image: string;
-    category: string;
-    area: string;
-    savedAt: number;
-}
-
-interface FavoritesContextValue {
-    favorites: FavoriteRecipe[];
-    favoriteIds: Set<string>;
-    addFavorite: (recipe: FavoriteRecipe) => void;
-    removeFavorite: (recipeId: string) => void;
-    toggleFavorite: (recipe: FavoriteRecipe) => void;
-    isFavorite: (recipeId: string) => boolean;
-    clearFavorites: () => void;
-    favoritesCount: number;
-}
-
-const FavoritesContext = createContext<FavoritesContextValue | undefined>(undefined);
+import { useState, useCallback, useMemo, type ReactNode } from 'react';
+import {
+    FavoritesContext,
+    type FavoriteRecipe,
+    type FavoritesContextValue,
+} from './FavoritesContextDef';
 
 const FAVORITES_KEY = 'savorly_favorites';
 
@@ -35,24 +12,17 @@ interface FavoritesProviderProps {
 }
 
 export function FavoritesProvider({ children }: FavoritesProviderProps) {
-    const [favorites, setFavorites] = useState<FavoriteRecipe[]>([]);
-    const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
-
-    // Load from localStorage on mount
-    useEffect(() => {
+    const [favorites, setFavorites] = useState<FavoriteRecipe[]>(() => {
         try {
             const saved = localStorage.getItem(FAVORITES_KEY);
-            if (saved) {
-                const parsed = JSON.parse(saved) as FavoriteRecipe[];
-                setFavorites(parsed);
-                setFavoriteIds(new Set(parsed.map(r => r.id)));
-            }
-        } catch (error) {
-            console.error('Error loading favorites:', error);
+            return saved ? (JSON.parse(saved) as FavoriteRecipe[]) : [];
+        } catch {
+            return [];
         }
-    }, []);
+    });
 
-    // Persist to localStorage
+    const favoriteIds = useMemo(() => new Set(favorites.map(r => r.id)), [favorites]);
+
     const persist = useCallback((items: FavoriteRecipe[]) => {
         try {
             localStorage.setItem(FAVORITES_KEY, JSON.stringify(items));
@@ -68,7 +38,6 @@ export function FavoritesProvider({ children }: FavoritesProviderProps) {
             persist(newFavorites);
             return newFavorites;
         });
-        setFavoriteIds(prev => new Set(prev).add(recipe.id));
     }, [persist]);
 
     const removeFavorite = useCallback((recipeId: string) => {
@@ -76,11 +45,6 @@ export function FavoritesProvider({ children }: FavoritesProviderProps) {
             const newFavorites = prev.filter(r => r.id !== recipeId);
             persist(newFavorites);
             return newFavorites;
-        });
-        setFavoriteIds(prev => {
-            const next = new Set(prev);
-            next.delete(recipeId);
-            return next;
         });
     }, [persist]);
 
@@ -98,11 +62,9 @@ export function FavoritesProvider({ children }: FavoritesProviderProps) {
 
     const clearFavorites = useCallback(() => {
         setFavorites([]);
-        setFavoriteIds(new Set());
         localStorage.removeItem(FAVORITES_KEY);
     }, []);
 
-    // Memoize context value to prevent unnecessary re-renders
     const value = useMemo<FavoritesContextValue>(() => ({
         favorites,
         favoriteIds,
@@ -120,13 +82,3 @@ export function FavoritesProvider({ children }: FavoritesProviderProps) {
         </FavoritesContext.Provider>
     );
 }
-
-export function useFavorites(): FavoritesContextValue {
-    const context = useContext(FavoritesContext);
-    if (!context) {
-        throw new Error('useFavorites must be used within a FavoritesProvider');
-    }
-    return context;
-}
-
-export default FavoritesContext;

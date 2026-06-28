@@ -16,25 +16,49 @@ import type {
     MealDBCategory,
 } from './types';
 
-/** Rate limiting: track last request time */
-let lastRequestTime = 0;
+/** Rate limiting: queue-based to support batched requests */
 const MIN_REQUEST_INTERVAL = 100; // minimum ms between requests
 const REQUEST_TIMEOUT = 10_000; // 10s timeout per request
 const MAX_RETRIES = 2;
 
-/**
- * Fetch wrapper with error handling, rate limiting, timeout, and retry
- */
-async function fetchWithRateLimit<T>(url: string, retries = MAX_RETRIES): Promise<T> {
-    const now = Date.now();
-    const timeSinceLastRequest = now - lastRequestTime;
+interface QueuedRequest<T> {
+    url: string;
+    retries: number;
+    resolve: (value: T) => void;
+    reject: (reason: unknown) => void;
+}
 
-    if (timeSinceLastRequest < MIN_REQUEST_INTERVAL) {
-        await new Promise(resolve => setTimeout(resolve, MIN_REQUEST_INTERVAL - timeSinceLastRequest));
+const requestQueue: QueuedRequest<unknown>[] = [];
+let isProcessing = false;
+
+async function processQueue(): Promise<void> {
+    if (isProcessing) return;
+    isProcessing = true;
+
+    while (requestQueue.length > 0) {
+        const item = requestQueue.shift();
+        if (!item) continue;
+
+        const startTime = Date.now();
+
+        try {
+            const result = await executeFetch(item.url, item.retries);
+            item.resolve(result);
+        } catch (error) {
+            item.reject(error);
+        }
+
+        const elapsed = Date.now() - startTime;
+        const delay = Math.max(0, MIN_REQUEST_INTERVAL - elapsed);
+        if (delay > 0) {
+            await new Promise(resolve => setTimeout(resolve, delay));
+        }
     }
 
-    lastRequestTime = Date.now();
+    isProcessing = false;
+}
 
+async function executeFetch<T>(url: string, retries: number): Promise<T> {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
 
@@ -53,13 +77,25 @@ async function fetchWithRateLimit<T>(url: string, retries = MAX_RETRIES): Promis
 
         if (retries > 0) {
             await new Promise(resolve => setTimeout(resolve, 500));
-            return fetchWithRateLimit<T>(url, retries - 1);
+            return executeFetch<T>(url, retries - 1);
         }
 
         throw error;
     } finally {
         clearTimeout(timeoutId);
     }
+}
+
+/**
+ * Fetch wrapper with error handling, rate limiting, timeout, and retry.
+ * Uses a queue to dispatch requests with minimum interval while allowing
+ * concurrent batch initiation via Promise.all.
+ */
+async function fetchWithRateLimit<T>(url: string, retries = MAX_RETRIES): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+        requestQueue.push({ url, retries, resolve, reject } as QueuedRequest<unknown>);
+        processQueue();
+    });
 }
 
 /**

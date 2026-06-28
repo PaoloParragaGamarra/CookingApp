@@ -16,13 +16,19 @@ export function useOptimizedImage(src: string, options?: {
     const [isLoaded, setIsLoaded] = useState(false);
     const [hasError, setHasError] = useState(false);
     const [currentSrc, setCurrentSrc] = useState(options?.placeholder || '');
+    const [prevSrc, setPrevSrc] = useState(src);
     const imgRef = useRef<HTMLImageElement | null>(null);
+
+    // Reset state during render if src changes (React recommended pattern)
+    if (src !== prevSrc) {
+        setPrevSrc(src);
+        setIsLoaded(false);
+        setHasError(false);
+        setCurrentSrc(options?.placeholder || '');
+    }
 
     useEffect(() => {
         if (!src) return;
-
-        setIsLoaded(false);
-        setHasError(false);
 
         const img = new Image();
         imgRef.current = img;

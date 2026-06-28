@@ -30,9 +30,9 @@ export type Theme = typeof THEMES[keyof typeof THEMES];
 
 /** LocalStorage keys */
 export const STORAGE_KEYS = {
-    THEME: 'homechef-theme',
-    SHOPPING_LIST: 'homechef-shopping-list',
-    AUTH_TOKEN: 'homechef-auth-token',
+    THEME: 'savorly_theme',
+    SHOPPING_LIST: 'savorly_shopping_list',
+    AUTH_TOKEN: 'savorly_auth_token',
 } as const;
 
 /** Pagination */
